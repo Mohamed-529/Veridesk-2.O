@@ -11,8 +11,26 @@ function shortHash(h: string): string {
 
 export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
   const [lang, setLang] = useState<"en" | "ta">("en");
+  const [speaking, setSpeaking] = useState<boolean>(false);
   const [selectedPassageId, setSelectedPassageId] = useState<string>("");
   const [selectedClaimLabel, setSelectedClaimLabel] = useState<string>("");
+
+  const toggleVoiceReadout = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const text = lang === "ta" ? data.verdict.summary_ta : data.verdict.summary_en;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang === "ta" ? "ta-IN" : "en-IN";
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  };
 
   useEffect(() => {
     if (data.bull.claims.length > 0) {
@@ -232,29 +250,39 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
             <h2 id="verdict-heading" className="font-serif font-bold text-xl text-burgundy tracking-tight">
               JUDGE VERDICT
             </h2>
-            <div
-              className="inline-flex border border-ink bg-cream-muted p-0.5"
-              role="group"
-              aria-label="Plain-language toggle"
-            >
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setLang("en")}
-                className={`px-2.5 py-0.5 font-mono text-xs font-semibold ${
-                  lang === "en" ? "bg-burgundy text-cream" : "text-ink hover:text-burgundy"
-                }`}
+                onClick={toggleVoiceReadout}
+                aria-label={speaking ? "Stop voice summary" : "Listen to voice summary"}
+                className="px-2.5 py-0.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-xs font-semibold transition-colors"
               >
-                English
+                {speaking ? "⏹ Stop" : "🔊 Listen"}
               </button>
-              <button
-                type="button"
-                onClick={() => setLang("ta")}
-                className={`px-2.5 py-0.5 font-mono text-xs font-semibold ${
-                  lang === "ta" ? "bg-burgundy text-cream" : "text-ink hover:text-burgundy"
-                }`}
+              <div
+                className="inline-flex border border-ink bg-cream-muted p-0.5"
+                role="group"
+                aria-label="Plain-language toggle"
               >
-                தமிழ்
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setLang("en")}
+                  className={`px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                    lang === "en" ? "bg-burgundy text-cream" : "text-ink hover:text-burgundy"
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang("ta")}
+                  className={`px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                    lang === "ta" ? "bg-burgundy text-cream" : "text-ink hover:text-burgundy"
+                  }`}
+                >
+                  தமிழ்
+                </button>
+              </div>
             </div>
           </header>
 

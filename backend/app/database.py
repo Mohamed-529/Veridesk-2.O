@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from pathlib import Path
@@ -14,6 +15,8 @@ def get_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = db_path or DB_PATH
     conn = sqlite3.connect(str(path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
     return conn
 
 
@@ -39,15 +42,32 @@ def init_db(db_path: Optional[Path] = None) -> None:
             """
         )
         cur.execute(
+            "CREATE INDEX IF NOT EXISTS idx_evidence_company ON evidence_passages(company_id);"
+        )
+        cur.execute(
             """
             CREATE TABLE IF NOT EXISTS audit_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 company_id TEXT NOT NULL,
                 event_type TEXT NOT NULL,
-                detail TEXT NOT NULL
+                detail TEXT NOT NULL,
+                prev_hash TEXT NOT NULL DEFAULT '',
+                entry_hash TEXT NOT NULL DEFAULT ''
             )
             """
+        )
+        # Ensure columns exist on older DBs created before hash chaining
+        existing_cols = {
+            r["name"] for r in cur.execute("PRAGMA table_info(audit_log)").fetchall()
+        }
+        if "prev_hash" not in existing_cols:
+            cur.execute("ALTER TABLE audit_log ADD COLUMN prev_hash TEXT NOT NULL DEFAULT ''")
+        if "entry_hash" not in existing_cols:
+            cur.execute("ALTER TABLE audit_log ADD COLUMN entry_hash TEXT NOT NULL DEFAULT ''")
+
+        cur.execute(
+            "CREATE INDEX IF NOT EXISTS idx_audit_company ON audit_log(company_id);"
         )
         cur.execute(
             """
@@ -70,14 +90,14 @@ def upsert_passages(passages: List[EvidencePassage], db_path: Optional[Path] = N
     conn = get_connection(db_path)
     try:
         cur = conn.cursor()
-        for p in passages:
-            cur.execute(
-                """
-                INSERT OR REPLACE INTO evidence_passages (
-                    passage_id, document_id, company_id, source_type, event_time,
-                    text, content_hash, trust_status, trust_score, quarantine_reason, isolated_payload
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
+        cur.executemany(
+            """
+            INSERT OR REPLACE INTO evidence_passages (
+                passage_id, document_id, company_id, source_type, event_time,
+                text, content_hash, trust_status, trust_score, quarantine_reason, isolated_payload
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
                 (
                     p.passage_id,
                     p.document_id,
@@ -90,8 +110,10 @@ def upsert_passages(passages: List[EvidencePassage], db_path: Optional[Path] = N
                     p.trust_score,
                     p.quarantine_reason,
                     p.isolated_payload,
-                ),
-            )
+                )
+                for p in passages
+            ],
+        )
         conn.commit()
     finally:
         conn.close()
@@ -129,13 +151,27 @@ def get_passages_for_company(
 
 def log_audit_event(
     company_id: str, event_type: str, detail: dict, db_path: Optional[Path] = None
-) -> None:
+) -> str:
+    """Appends a tamper-evident SHA-256 hash-chained audit record."""
     conn = get_connection(db_path)
     try:
-        conn.execute(
-            "INSERT INTO audit_log (company_id, event_type, detail) VALUES (?, ?, ?)",
-            (company_id, event_type, json.dumps(detail)),
+        cur = conn.cursor()
+        last = cur.execute(
+            "SELECT entry_hash FROM audit_log ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = last["entry_hash"] if last and last["entry_hash"] else "GENESIS"
+        detail_json = json.dumps(detail, sort_keys=True)
+        entry_hash = hashlib.sha256(
+            f"{prev_hash}|{company_id}|{event_type}|{detail_json}".encode("utf-8")
+        ).hexdigest()
+        cur.execute(
+            """
+            INSERT INTO audit_log (company_id, event_type, detail, prev_hash, entry_hash)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (company_id, event_type, detail_json, prev_hash, entry_hash),
         )
         conn.commit()
+        return entry_hash
     finally:
         conn.close()

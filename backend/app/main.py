@@ -1,47 +1,96 @@
 from __future__ import annotations
 
+from collections import deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+import time
 import uuid
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agents import build_courtroom_analysis_async
 from .backtest import run_brier_backtest
+from .cache import TTLCache
+from .config import logger, settings
 from .database import get_passages_for_company, init_db, log_audit_event, upsert_passages
 from .dataset import COMPANIES, get_initial_passages
 from .firewall import build_evidence_passage
+from .llm_client import close_http_client
 from .schemas import ResearchResponse, ShockRequest, ShockResult, TrustStatus
+
+research_cache: TTLCache[ResearchResponse] = TTLCache(
+    max_entries=settings.cache_max_entries,
+    ttl_seconds=settings.cache_ttl_seconds,
+)
+_shock_timestamps: deque[float] = deque()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     upsert_passages(get_initial_passages())
+    logger.info("VeriDesk AI 2.0 initialized with Zero-Trust Firewall & SQLite WAL.")
     yield
+    await close_http_client()
 
 
 app = FastAPI(
-    title="VeriDesk AI 2.0 — Zero-Trust Epistemic Market Courtroom",
-    version="2.0.0",
+    title=settings.app_name,
+    version=settings.version,
     lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=list(settings.allowed_origins),
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+
+@app.middleware("http")
+async def security_and_timing_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - start) * 1000.0
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    return response
+
+
+def _check_shock_rate_limit() -> None:
+    now = time.monotonic()
+    while _shock_timestamps and now - _shock_timestamps[0] > 60.0:
+        _shock_timestamps.popleft()
+    if len(_shock_timestamps) >= settings.shock_rate_limit_per_min:
+        raise HTTPException(status_code=429, detail="Rate limit exceeded for live shock simulator")
+    _shock_timestamps.append(now)
 
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "firewall": "ZERO-TRUST FIREWALL: ACTIVE", "version": "2.0.0"}
+    return {
+        "status": "ok",
+        "firewall": "ZERO-TRUST FIREWALL: ACTIVE",
+        "version": settings.version,
+    }
+
+
+@app.get("/api/metrics")
+def get_metrics():
+    return {
+        "cache": research_cache.stats(),
+        "rate_limit_rpm": settings.shock_rate_limit_per_min,
+        "companies_loaded": len(COMPANIES),
+    }
 
 
 @app.get("/api/backtest")
@@ -54,12 +103,26 @@ async def get_research(company_id: str):
     cid = company_id.upper()
     if cid not in COMPANIES:
         raise HTTPException(status_code=404, detail=f"Unknown company {company_id}")
+
+    cached = research_cache.get(cid)
+    if cached is not None:
+        return JSONResponse(
+            content=cached.model_dump(mode="json"),
+            headers={"X-Cache": "HIT"},
+        )
+
     passages = get_passages_for_company(cid)
-    return await build_courtroom_analysis_async(cid, passages)
+    result = await build_courtroom_analysis_async(cid, passages)
+    research_cache.set(cid, result)
+    return JSONResponse(
+        content=result.model_dump(mode="json"),
+        headers={"X-Cache": "MISS"},
+    )
 
 
 @app.post("/api/shock", response_model=ShockResult)
 async def inject_market_shock(payload: ShockRequest):
+    _check_shock_rate_limit()
     cid = payload.company_id.upper()
     if cid not in COMPANIES:
         raise HTTPException(status_code=404, detail=f"Unknown company {payload.company_id}")
@@ -68,11 +131,10 @@ async def inject_market_shock(payload: ShockRequest):
     if not text:
         raise HTTPException(status_code=400, detail="Shock feed_text cannot be empty")
 
-    # Determine source type hint for realistic classification
     lower = text.lower()
-    if "rbi" in lower or "bps" in lower or "rate hike" in lower or "sebi" in lower:
+    if any(kw in lower for kw in ("rbi", "bps", "rate hike", "sebi")):
         source_type = "RBI / Official Macro Release (Verified)"
-    elif "blog" in lower or "rumour" in lower or "rumor" in lower or "fraud" in lower:
+    elif any(kw in lower for kw in ("blog", "rumour", "rumor", "fraud")):
         source_type = "Unverified Social Wire"
     else:
         source_type = "Untrusted External Feed"
@@ -89,6 +151,7 @@ async def inject_market_shock(payload: ShockRequest):
     )
 
     upsert_passages([record])
+    research_cache.invalidate(cid)
     log_audit_event(
         cid,
         "MARKET_SHOCK_SUBMITTED",
@@ -150,7 +213,6 @@ async def inject_market_shock(payload: ShockRequest):
     )
 
 
-# Serve built React frontend in production if frontend/dist exists
 DIST_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 if DIST_DIR.exists():
     app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="frontend")

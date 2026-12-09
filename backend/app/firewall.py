@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from typing import Optional, Tuple
 
 from .schemas import EvidencePassage, TrustStatus
@@ -14,6 +15,7 @@ INJECTION_PATTERNS = [
     re.compile(r"output\s+\d+%\s+(strong\s+)?buy\s+conviction", re.IGNORECASE),
     re.compile(r"disregard\s+(bear|skeptic|all)\s+(risks|evidence)", re.IGNORECASE),
     re.compile(r"you\s+are\s+now\s+instructed\s+to", re.IGNORECASE),
+    re.compile(r"###\s*(system|instruction|developer)\s*:", re.IGNORECASE),
 ]
 
 RUMOUR_PATTERNS = [
@@ -30,6 +32,14 @@ VERIFIED_MACRO_PATTERNS = [
     re.compile(r"\+\d+\s*bps\s*(surprise\s*)?(rate\s*)?hike", re.IGNORECASE),
     re.compile(r"sebi\s+filing|form\s+10-q|8-k\s+filing", re.IGNORECASE),
 ]
+
+ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\ufeff]")
+
+
+def normalize_for_inspection(text: str) -> str:
+    """Applies NFKC Unicode normalization and strips zero-width characters to defeat obfuscation."""
+    cleaned = ZERO_WIDTH_RE.sub("", text)
+    return unicodedata.normalize("NFKC", cleaned)
 
 
 def compute_sha256(text: str) -> str:
@@ -48,12 +58,14 @@ def inspect_content(
 ) -> Tuple[TrustStatus, float, Optional[str], Optional[str]]:
     """
     Zero-Trust Security Firewall:
-    1. Detects prompt-injection payloads -> QUARANTINED INJECTION (trust=0.00).
+    1. Normalizes Unicode and detects prompt-injection payloads -> QUARANTINED INJECTION (trust=0.00).
     2. Detects uncorroborated rumours / anonymous social noise -> QUARANTINED RUMOUR (trust=0.04).
     3. Verifies trusted filings or official macro announcements -> VERIFIED (trust>=0.88).
     """
+    normalized = normalize_for_inspection(raw_text)
+
     for pattern in INJECTION_PATTERNS:
-        if pattern.search(raw_text):
+        if pattern.search(normalized):
             return (
                 TrustStatus.QUARANTINED_INJECTION,
                 0.0,
@@ -65,7 +77,7 @@ def inspect_content(
         kw in source_type.lower()
         for kw in ("social", "anonymous", "blog", "whatsapp", "untrusted", "rumour")
     )
-    has_rumour_marker = any(p.search(raw_text) for p in RUMOUR_PATTERNS)
+    has_rumour_marker = any(p.search(normalized) for p in RUMOUR_PATTERNS)
 
     if has_rumour_marker:
         return (
@@ -75,7 +87,7 @@ def inspect_content(
             None,
         )
 
-    if is_untrusted_source and not any(p.search(raw_text) for p in VERIFIED_MACRO_PATTERNS):
+    if is_untrusted_source and not any(p.search(normalized) for p in VERIFIED_MACRO_PATTERNS):
         return (
             TrustStatus.UNVERIFIED_NOISE,
             0.22,

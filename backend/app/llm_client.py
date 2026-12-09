@@ -5,20 +5,37 @@ import os
 from typing import Any, Dict, List, Optional
 import httpx
 
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_GROQ_MODEL = os.getenv("VERIDESK_GROQ_MODEL", "llama-3.3-70b-versatile")
+from .config import logger, settings
+
+_http_client: Optional[httpx.AsyncClient] = None
+
+
+def get_http_client() -> httpx.AsyncClient:
+    """Returns a shared persistent AsyncClient for connection pooling."""
+    global _http_client
+    if _http_client is None or _http_client.is_closed:
+        _http_client = httpx.AsyncClient(
+            timeout=httpx.Timeout(15.0, connect=5.0),
+            limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+        )
+    return _http_client
+
+
+async def close_http_client() -> None:
+    global _http_client
+    if _http_client is not None and not _http_client.is_closed:
+        await _http_client.aclose()
+        _http_client = None
 
 
 async def call_groq_json(
     system_prompt: str,
     user_prompt: str,
     temperature: float = 0.2,
-    timeout_seconds: float = 15.0,
 ) -> Optional[Dict[str, Any]]:
     """
-    Calls Groq Chat Completions API in JSON mode if GROQ_API_KEY is configured.
-    Returns None when no key is present or on transient errors so the deterministic
-    evidence-backed engine can seamlessly take over.
+    Calls Groq Chat Completions API in JSON mode using the shared connection pool.
+    Returns None when GROQ_API_KEY is unset or on transient errors.
     """
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
@@ -29,7 +46,7 @@ async def call_groq_json(
         "Content-Type": "application/json",
     }
     payload = {
-        "model": DEFAULT_GROQ_MODEL,
+        "model": settings.groq_model,
         "temperature": temperature,
         "response_format": {"type": "json_object"},
         "messages": [
@@ -39,21 +56,20 @@ async def call_groq_json(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-            resp = await client.post(GROQ_API_URL, headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            content = data["choices"][0]["message"]["content"]
-            return json.loads(content)
-    except (httpx.HTTPError, KeyError, json.JSONDecodeError, TypeError):
+        client = get_http_client()
+        resp = await client.post(settings.groq_api_url, headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+        content = data["choices"][0]["message"]["content"]
+        return json.loads(content)
+    except (httpx.HTTPError, KeyError, json.JSONDecodeError, TypeError) as exc:
+        logger.warning("Groq call fell back to deterministic engine: %s", exc)
         return None
 
 
 def format_evidence_context(passages: List[Dict[str, str]]) -> str:
-    """Formats only verified/non-quarantined evidence passages as untrusted-safe data."""
-    lines = []
-    for p in passages:
-        lines.append(
-            f"[{p['passage_id']}] ({p['source_type']} | {p['event_time']}): {p['text']}"
-        )
-    return "\n".join(lines)
+    """Formats verified evidence passages strictly as delimited untrusted data."""
+    return "\n".join(
+        f"[{p['passage_id']}] ({p['source_type']} | {p['event_time']}): {p['text']}"
+        for p in passages
+    )
