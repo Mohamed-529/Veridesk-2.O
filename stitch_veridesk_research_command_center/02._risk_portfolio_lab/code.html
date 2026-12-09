@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriDesk AI 2.0 — 02. Risk &amp; Portfolio Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sage: '#A5A79B',
+            cream: '#E8D2B5',
+            'cream-muted': '#DEC4A3',
+            ink: '#1C1917',
+            'ink-muted': '#44403C',
+            burgundy: '#590907',
+            'burgundy-hover': '#420605'
+          },
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-sage text-ink font-sans antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sage text-ink p-6 gap-4 max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. TOP COMMAND BAR (Shared Shell) -->
+    <header class="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="flex flex-col">
+          <span class="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">VERIDESK AI 2.0</span>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">Evidence Before Conviction</span>
+        </div>
+        <div class="border border-ink bg-cream-muted px-3 py-1.5 flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
+          <select aria-label="Company Selector" class="bg-transparent border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0">
+            <option>Company A17</option>
+            <option>Company B04</option>
+            <option>Company G12</option>
+          </select>
+        </div>
+      </div>
+
+      <form class="flex-1 min-w-0 flex items-center gap-2.5">
+        <label for="shock-input" class="font-mono text-xs uppercase tracking-wider text-ink font-semibold shrink-0">Live Market Shock Simulator</label>
+        <input id="shock-input" type="text" value="RBI +100bps Rate Hike Stress Scenario" class="flex-1 min-w-0 bg-cream-muted border border-ink px-3 py-1.5 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-burgundy">
+        <button type="button" class="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0">Inject &amp; Re-run</button>
+      </form>
+
+      <div class="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink">ZERO-TRUST FIREWALL: ACTIVE</span>
+      </div>
+    </header>
+
+    <!-- 2. NAVIGATION TABS -->
+    <nav aria-label="Module Navigation" class="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2">
+      <a href="../ai-courtroom-editorial/AiCourtroomEditorial.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">01. Crime Board</a>
+      <a href="#risk-lab" aria-current="page" class="px-4 py-2 bg-burgundy text-cream border border-ink font-mono text-xs font-bold uppercase tracking-wider">02. Risk &amp; Portfolio Lab</a>
+      <a href="../shock-security-audit/ShockSecurityAudit.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">03. Shock &amp; Security Audit</a>
+      <a href="../forecast-lab/ForecastLab.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">04. Forecast Lab</a>
+    </nav>
+
+    <!-- 3. TOP SUMMARY STRIP: 4 Clean Editorial Metric Cards -->
+    <section aria-label="Risk Summary Strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <article class="bg-cream border border-ink p-4 flex flex-col gap-1">
+        <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Expected Sharpe</span>
+        <span class="font-serif font-bold text-3xl text-burgundy tabular-nums">1.84</span>
+        <span class="font-mono text-xs text-ink">Risk-adjusted paper return</span>
+      </article>
+      <article class="bg-cream border border-ink p-4 flex flex-col gap-1">
+        <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Max Drawdown</span>
+        <span class="font-serif font-bold text-3xl text-burgundy tabular-nums">-4.2%</span>
+        <span class="font-mono text-xs text-ink">Limit 8.0% · Compliant</span>
+      </article>
+      <article class="bg-cream border border-ink p-4 flex flex-col gap-1">
+        <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Single-Stock Cap</span>
+        <span class="font-serif font-bold text-3xl text-ink tabular-nums">10%</span>
+        <span class="font-mono text-xs font-bold text-burgundy">STATUS: PASS</span>
+      </article>
+      <article class="bg-cream border border-ink p-4 flex flex-col gap-1">
+        <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Sector Cap</span>
+        <span class="font-serif font-bold text-3xl text-ink tabular-nums">25%</span>
+        <span class="font-mono text-xs font-bold text-burgundy">STATUS: PASS</span>
+      </article>
+    </section>
+
+    <!-- 4. CENTER SPLIT: LEFT (PAPER PORTFOLIO ALLOCATION) + RIGHT (DETERMINISTIC STRESS TEST) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Left Panel (7 cols): PAPER PORTFOLIO ALLOCATION -->
+      <section aria-labelledby="alloc-heading" class="lg:col-span-7 bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between border-b-2 border-ink pb-3">
+          <h2 id="alloc-heading" class="font-serif font-bold text-xl text-burgundy tracking-tight">PAPER PORTFOLIO ALLOCATION</h2>
+          <span class="font-mono text-xs font-bold text-ink">PYTHON RISK ENGINE v2.0</span>
+        </header>
+
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <!-- Donut Chart -->
+          <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-36 h-36" role="img" aria-label="Paper portfolio allocation donut chart">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#DEC4A3" stroke-width="14"></circle>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#590907" stroke-width="14" stroke-dasharray="63.3 226.2" stroke-dashoffset="0" transform="rotate(-90 50 50)"></circle>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#1C1917" stroke-width="14" stroke-dasharray="56.5 226.2" stroke-dashoffset="-63.3" transform="rotate(-90 50 50)"></circle>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#44403C" stroke-width="14" stroke-dasharray="40.7 226.2" stroke-dashoffset="-119.8" transform="rotate(-90 50 50)"></circle>
+            </svg>
+            <div class="absolute flex flex-col items-center">
+              <span class="font-mono font-bold text-base text-burgundy tabular-nums">71%</span>
+              <span class="font-mono text-[10px] text-ink-muted">ALLOCATED</span>
+            </div>
+          </div>
+
+          <!-- Crisp Holdings Table -->
+          <div class="flex-1 w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-ink font-mono text-[11px] uppercase text-ink-muted">
+                  <th class="py-2 pr-3">Company Code</th>
+                  <th class="py-2 pr-3">Target Weight</th>
+                  <th class="py-2 pr-3">Risk Status</th>
+                  <th class="py-2">Reasoning</th>
+                </tr>
+              </thead>
+              <tbody class="font-mono text-xs divide-y divide-ink">
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-ink">A17 (Banking)</td>
+                  <td class="py-2.5 pr-3 tabular-nums font-bold text-burgundy">10.0%</td>
+                  <td class="py-2.5 pr-3"><span class="px-1.5 py-0.5 bg-burgundy text-cream text-[10px] font-bold">CAPPED</span></td>
+                  <td class="py-2.5 font-sans text-xs text-ink">Trimmed from 14.2% to 10% single-stock cap</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-ink">B04 (Tech)</td>
+                  <td class="py-2.5 pr-3 tabular-nums font-bold text-ink">9.5%</td>
+                  <td class="py-2.5 pr-3"><span class="px-1.5 py-0.5 border border-ink bg-cream-muted text-ink text-[10px] font-bold">ACCEPTED</span></td>
+                  <td class="py-2.5 font-sans text-xs text-ink">Within 10% single-stock &amp; 25% sector cap</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-ink">G12 (Energy)</td>
+                  <td class="py-2.5 pr-3 tabular-nums font-bold text-ink">8.0%</td>
+                  <td class="py-2.5 pr-3"><span class="px-1.5 py-0.5 border border-ink bg-cream-muted text-ink text-[10px] font-bold">ACCEPTED</span></td>
+                  <td class="py-2.5 font-sans text-xs text-ink">Low correlation hedge to rate-sensitive banks</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-ink">T-Bills / Cash</td>
+                  <td class="py-2.5 pr-3 tabular-nums font-bold text-ink">29.0%</td>
+                  <td class="py-2.5 pr-3"><span class="px-1.5 py-0.5 border border-ink bg-cream-muted text-ink text-[10px] font-bold">RESERVE</span></td>
+                  <td class="py-2.5 font-sans text-xs text-ink">Drawdown buffer for shock resilience</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel (5 cols): DETERMINISTIC STRESS TEST -->
+      <section aria-labelledby="stress-heading" class="lg:col-span-5 bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between border-b-2 border-ink pb-3">
+          <h2 id="stress-heading" class="font-serif font-bold text-xl text-burgundy tracking-tight">DETERMINISTIC STRESS TEST</h2>
+          <span class="font-mono text-xs font-bold text-burgundy">LIMIT: -8.0% DD</span>
+        </header>
+
+        <!-- Horizontal Bar Chart vs 8% Threshold Line -->
+        <div class="bg-cream-muted border border-ink p-4 flex flex-col gap-4">
+          <svg viewBox="0 0 380 155" class="w-full h-40" role="img" aria-label="Deterministic stress test drawdown chart against 8% limit">
+            <!-- 8% Threshold Line at x = 310 (scale: 0% at x=120, 10% at x=357.5 => 8% = 120 + 0.8*237.5 = 310) -->
+            <line x1="310" y1="10" x2="310" y2="132" stroke="#590907" stroke-width="2" stroke-dasharray="4,3"></line>
+            <text x="310" y="148" text-anchor="middle" fill="#590907" font-size="10" font-weight="700" font-family="JetBrains Mono">8.0% LIMIT</text>
+
+            <!-- Base Case (-2.1%) -->
+            <text x="8" y="34" fill="#1C1917" font-size="10" font-weight="600" font-family="Inter">Base Case</text>
+            <rect x="120" y="20" width="50" height="20" fill="#1C1917"></rect>
+            <text x="178" y="34" fill="#1C1917" font-size="10" font-weight="700" font-family="JetBrains Mono">-2.1%</text>
+
+            <!-- +100 bps RBI Rate Hike (-4.2%) -->
+            <text x="8" y="74" fill="#1C1917" font-size="10" font-weight="600" font-family="Inter">+100 bps RBI Hike</text>
+            <rect x="120" y="60" width="100" height="20" fill="#590907"></rect>
+            <text x="228" y="74" fill="#590907" font-size="10" font-weight="700" font-family="JetBrains Mono">-4.2%</text>
+
+            <!-- Sector Liquidity Crunch (-6.9%) -->
+            <text x="8" y="114" fill="#1C1917" font-size="10" font-weight="600" font-family="Inter">Liquidity Crunch</text>
+            <rect x="120" y="100" width="164" height="20" fill="#590907"></rect>
+            <text x="292" y="114" fill="#590907" font-size="10" font-weight="700" font-family="JetBrains Mono">-6.9%</text>
+          </svg>
+        </div>
+
+        <footer class="pt-2 border-t border-ink font-mono text-xs text-ink">
+          All 3 deterministic scenarios remain inside the 8.0% maximum drawdown guardrail.
+        </footer>
+      </section>
+    </div>
+
+    <!-- 5. BOTTOM GUARDRAIL LOG -->
+    <section aria-labelledby="guardrail-heading" class="bg-cream border border-ink p-5 flex flex-col gap-3">
+      <header class="flex items-center justify-between border-b-2 border-ink pb-2">
+        <h2 id="guardrail-heading" class="font-serif font-bold text-lg text-burgundy tracking-tight">PYTHON RISK ENGINE — GUARDRAIL AUDIT LOG</h2>
+        <span class="font-mono text-xs text-ink-muted">DETERMINISTIC CONSTRAINT ENFORCEMENT</span>
+      </header>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
+        <div class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+          <span class="text-ink font-semibold">[RULE_CAP_10] Company A17 reduced 14.2% → 10.0%</span>
+          <span class="text-burgundy font-bold shrink-0">AUTO-CAPPED</span>
+        </div>
+        <div class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+          <span class="text-ink font-semibold">[RULE_SECTOR_25] Banking sector held at 22.0% (&lt; 25% cap)</span>
+          <span class="text-ink font-bold shrink-0">VERIFIED</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

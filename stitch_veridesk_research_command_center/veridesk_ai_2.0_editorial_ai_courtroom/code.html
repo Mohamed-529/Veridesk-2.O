@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriDesk AI 2.0 — 01. Crime Board Courtroom</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sage: '#A5A79B',
+            cream: '#E8D2B5',
+            'cream-muted': '#DEC4A3',
+            ink: '#1C1917',
+            'ink-muted': '#44403C',
+            burgundy: '#590907',
+            'burgundy-hover': '#420605'
+          },
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-sage text-ink font-sans antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sage text-ink p-6 gap-4 max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. TOP COMMAND BAR -->
+    <header class="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="flex flex-col">
+          <span class="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">VERIDESK AI 2.0</span>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">Evidence Before Conviction</span>
+        </div>
+        <div class="border border-ink bg-cream-muted px-3 py-1.5 flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
+          <select aria-label="Company Selector" class="bg-transparent border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0">
+            <option>Company A17</option>
+            <option>Company B04</option>
+            <option>Company G12</option>
+          </select>
+        </div>
+      </div>
+
+      <form onsubmit="injectShock(event)" class="flex-1 min-w-0 flex items-center gap-2.5">
+        <label for="shock-input" class="font-mono text-xs uppercase tracking-wider text-ink font-semibold shrink-0">Live Market Shock Simulator</label>
+        <input id="shock-input" type="text" value="RBI +50bps surprise hike + unverified CRE default rumour" class="flex-1 min-w-0 bg-cream-muted border border-ink px-3 py-1.5 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-burgundy focus:border-burgundy">
+        <button type="submit" class="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0">
+          Inject &amp; Re-run
+        </button>
+      </form>
+
+      <div class="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink">ZERO-TRUST FIREWALL: ACTIVE</span>
+      </div>
+    </header>
+
+    <!-- 2. NAVIGATION TABS -->
+    <nav aria-label="Module Navigation" class="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2">
+      <a href="#crime-board" aria-current="page" class="px-4 py-2 bg-burgundy text-cream border border-ink font-mono text-xs font-bold uppercase tracking-wider">01. Crime Board</a>
+      <a href="../risk-portfolio-lab/RiskPortfolioLab.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">02. Risk &amp; Portfolio Lab</a>
+      <a href="../shock-security-audit/ShockSecurityAudit.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">03. Shock &amp; Security Audit</a>
+      <a href="../forecast-lab/ForecastLab.html" class="px-4 py-2 bg-cream text-ink border border-ink hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors">04. Forecast Lab</a>
+    </nav>
+
+    <div id="shock-banner" class="hidden bg-burgundy text-cream border border-ink px-4 py-2 flex items-center justify-between">
+      <span id="shock-status-text" class="font-mono text-xs"></span>
+      <span class="font-mono text-xs uppercase tracking-wider">Firewall Sanitized · Claims Re-weighted</span>
+    </div>
+
+    <!-- 3. 3-COLUMN COURTROOM -->
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+
+      <!-- Left: BULL AGENT -->
+      <section aria-labelledby="bull-heading" class="bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-4">
+          <header class="flex flex-col gap-2 border-b-2 border-ink pb-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="bull-heading" class="font-serif font-bold text-2xl text-burgundy tracking-tight">BULL AGENT</h2>
+              <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-ink bg-cream-muted text-ink shrink-0">Rebuttal to Bear</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-2 bg-cream-muted border border-ink overflow-hidden">
+                <div class="h-full bg-burgundy" style="width: 72%;"></div>
+              </div>
+              <span class="font-mono text-xs font-bold text-ink tabular-nums">72/100</span>
+            </div>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-burgundy tabular-nums">+14 bps NIM</span>
+                <span class="text-xs font-semibold text-ink">Core retail deposit retention 91.4%</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;DOC_104:P19&#39;, &#39;+14 bps NIM&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[DOC_104:P19]</button>
+            </li>
+
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-burgundy tabular-nums">13.4% CET1</span>
+                <span class="text-xs font-semibold text-ink">+290 bps above Basel III floor</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;DOC_104:P24&#39;, &#39;13.4% CET1&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[DOC_104:P24]</button>
+            </li>
+
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-burgundy tabular-nums">+14.8% Fees</span>
+                <span class="text-xs font-semibold text-ink">Treasury fee income at $312M</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;10Q_N14:P2&#39;, &#39;+14.8% Fees&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[10Q_N14:P2]</button>
+            </li>
+          </ul>
+        </div>
+
+        <footer class="pt-2 border-t border-ink flex items-center justify-between font-mono text-xs text-ink-muted">
+          <span>STATUS: CONCLUDED</span>
+          <span class="font-semibold text-ink">3 / 3 VERIFIED</span>
+        </footer>
+      </section>
+
+      <!-- Middle: BEAR AGENT -->
+      <section aria-labelledby="bear-heading" class="bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-4">
+          <header class="flex flex-col gap-2 border-b-2 border-ink pb-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="bear-heading" class="font-serif font-bold text-2xl text-burgundy tracking-tight">BEAR AGENT</h2>
+              <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-ink bg-cream-muted text-ink shrink-0">Rebuttal to Bull</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-2 bg-cream-muted border border-ink overflow-hidden">
+                <div class="h-full bg-ink" style="width: 48%;"></div>
+              </div>
+              <span class="font-mono text-xs font-bold text-ink tabular-nums">48/100</span>
+            </div>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-ink tabular-nums">19.4% Office Vacancy</span>
+                <span class="text-xs font-semibold text-ink">NPL provisions rose +18% QoQ</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;CRE_R02:P7&#39;, &#39;19.4% Office Vacancy&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[CRE_R02:P7]</button>
+            </li>
+
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-ink tabular-nums">$1.8B CRE</span>
+                <span class="text-xs font-semibold text-ink">22% repricing above 7.2% yield</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;DOC_B04:P11&#39;, &#39;$1.8B CRE&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[DOC_B04:P11]</button>
+            </li>
+
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-ink tabular-nums">0.44 Deposit Beta</span>
+                <span class="text-xs font-semibold text-ink">Funding sensitivity up from 0.31</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;DOC_B04:P18&#39;, &#39;0.44 Deposit Beta&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[DOC_B04:P18]</button>
+            </li>
+          </ul>
+        </div>
+
+        <footer class="pt-2 border-t border-ink flex items-center justify-between font-mono text-xs text-ink-muted">
+          <span>STATUS: CONCLUDED</span>
+          <span class="font-semibold text-ink">3 / 3 INDEXED</span>
+        </footer>
+      </section>
+
+      <!-- Right: FORENSIC SKEPTIC -->
+      <section aria-labelledby="skeptic-heading" class="bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-4">
+          <header class="flex flex-col gap-2 border-b-2 border-ink pb-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="skeptic-heading" class="font-serif font-bold text-2xl text-burgundy tracking-tight">FORENSIC SKEPTIC</h2>
+              <span class="font-mono text-xs font-bold text-ink tabular-nums">AUDIT: 86/100</span>
+            </div>
+            <!-- Verified Signal vs. Rejected Noise Split Meter -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-mono text-[11px] font-semibold">
+                <span class="text-ink">VERIFIED SIGNAL: 82%</span>
+                <span class="text-burgundy">REJECTED NOISE: 18%</span>
+              </div>
+              <div class="w-full h-2.5 border border-ink flex overflow-hidden">
+                <div class="h-full bg-ink" style="width: 82%;"></div>
+                <div class="h-full bg-burgundy" style="width: 18%;"></div>
+              </div>
+            </div>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="border border-ink bg-cream-muted p-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-mono font-bold text-lg text-ink tabular-nums">0 LTV Schedule</span>
+                <span class="text-xs font-semibold text-ink">Unverified call claim flagged</span>
+              </div>
+              <button type="button" onclick="loadCitation(&#39;CALL_Q3:P2&#39;, &#39;0 LTV Schedule&#39;)" class="font-mono text-xs px-2 py-1 bg-burgundy text-cream border border-ink hover:bg-burgundy-hover transition-colors shrink-0">[CALL_Q3:P2]</button>
+            </li>
+
+            <!-- Deep Burgundy Stamped QUARANTINED RUMOUR -->
+            <li class="border-2 border-burgundy bg-cream p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-burgundy text-cream px-2 py-0.5">QUARANTINED RUMOUR</span>
+                <span class="font-mono text-xs font-bold text-burgundy">TRUST: 0.04</span>
+              </div>
+              <p class="text-xs font-semibold text-ink leading-relaxed">
+                &#34;Emergency FDIC liquidity audit leaked&#34; — 0 matching 8-Ks; stripped from Judge record.
+              </p>
+            </li>
+          </ul>
+        </div>
+
+        <footer class="pt-2 border-t border-ink flex items-center justify-between font-mono text-xs text-ink-muted">
+          <span>STATUS: ACTIVE</span>
+          <span class="font-semibold text-burgundy">1 QUARANTINED</span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- 4. BOTTOM SPLIT: JUDGE VERDICT (Left) + CITATION GLASSBOX (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Left (5 cols): JUDGE VERDICT -->
+      <section aria-labelledby="verdict-heading" class="lg:col-span-5 bg-cream border border-ink p-5 flex flex-col justify-between gap-4">
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
+          <h2 id="verdict-heading" class="font-serif font-bold text-xl text-burgundy tracking-tight">JUDGE VERDICT</h2>
+          <div class="inline-flex border border-ink bg-cream-muted p-0.5" role="group" aria-label="Plain-language toggle">
+            <button type="button" id="sum-en" onclick="setSummaryLang(&#39;en&#39;)" class="px-2.5 py-0.5 bg-burgundy text-cream font-mono text-xs font-semibold">English</button>
+            <button type="button" id="sum-ta" onclick="setSummaryLang(&#39;ta&#39;)" class="px-2.5 py-0.5 text-ink hover:text-burgundy font-mono text-xs font-semibold">தமிழ்</button>
+          </div>
+        </header>
+
+        <div class="flex items-center gap-5">
+          <!-- Semicircular Deep Burgundy Probability Gauge -->
+          <div class="relative w-36 h-24 shrink-0 flex flex-col items-center justify-end">
+            <svg viewBox="0 0 140 82" class="w-36 h-24" role="img" aria-label="62% ±4% Beat Index gauge">
+              <path d="M 14 72 A 56 56 0 0 1 126 72" fill="none" stroke="#DEC4A3" stroke-width="12"></path>
+              <path d="M 14 72 A 56 56 0 0 1 90 22" fill="none" stroke="#590907" stroke-width="12"></path>
+            </svg>
+            <div class="absolute bottom-2 flex flex-col items-center">
+              <span class="font-serif font-bold text-2xl text-burgundy leading-none tabular-nums">62%</span>
+              <span class="font-mono text-[10px] font-bold text-ink">±4% BAND</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-serif font-bold text-lg text-burgundy leading-snug">62% ±4% Beat Index</span>
+            <span class="font-mono text-xs text-ink-muted">BRIER: 0.142 · MODERATE CONFIDENCE</span>
+            <p id="verdict-summary" class="text-xs text-ink leading-relaxed mt-1">
+              Core deposit margins and CET1 buffers outweigh office CRE repricing risk. Quarantined liquidity rumour excluded.
+            </p>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-ink font-mono text-[11px] text-ink-muted">
+          Educational research assessment only — not a guaranteed outcome or investment recommendation.
+        </footer>
+      </section>
+
+      <!-- Right (7 cols): CITATION GLASSBOX -->
+      <section aria-labelledby="glassbox-heading" class="lg:col-span-7 bg-cream border border-ink p-5 flex flex-col justify-between gap-3">
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
+          <div class="flex items-center gap-3">
+            <h2 id="glassbox-heading" class="font-serif font-bold text-xl text-burgundy tracking-tight">CITATION GLASSBOX</h2>
+            <span id="glassbox-doc-id" class="font-mono text-xs px-2 py-0.5 bg-burgundy text-cream border border-ink">[DOC_104:P19]</span>
+          </div>
+          <span id="glassbox-source" class="font-mono text-xs text-ink font-semibold">SEC FORM 10-Q · Q3 FY2026 · AUDITED FILING</span>
+        </header>
+
+        <div class="flex items-center gap-2 font-mono text-[11px] text-ink bg-cream-muted border border-ink px-3 py-1.5">
+          <span id="lineage-claim" class="font-bold text-burgundy shrink-0">+14 bps NIM</span>
+          <svg class="w-5 h-3 text-burgundy shrink-0" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="0" y1="6" x2="19" y2="6"></line>
+            <polyline points="15 2 20 6 15 10"></polyline>
+          </svg>
+          <span class="text-ink-muted">EXACT SOURCE PASSAGE VERIFIED</span>
+        </div>
+
+        <div class="bg-cream-muted border border-ink p-3.5 flex flex-col gap-2 font-mono text-xs leading-relaxed">
+          <p id="glassbox-highlight" class="bg-cream border-l-4 border-burgundy text-ink font-semibold px-3 py-2">
+            [P19] Consolidated net interest margin expanded 14 basis points sequentially to 3.42%, supported by core retail deposit retention of 91.4%.
+          </p>
+        </div>
+
+        <footer class="pt-2 border-t border-ink flex items-center justify-between font-mono text-[11px] text-ink-muted">
+          <span id="glassbox-hash">SHA-256: 9f4a82c1…d07e</span>
+          <span class="font-semibold text-burgundy">IMMUTABLE FILING RECORD</span>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    var citations = {
+      'DOC_104:P19': {
+        source: 'SEC FORM 10-Q · Q3 FY2026 · AUDITED FILING',
+        hash: 'SHA-256: 9f4a82c1…d07e',
+        highlight: '[P19] Consolidated net interest margin expanded 14 basis points sequentially to 3.42%, supported by core retail deposit retention of 91.4%.'
+      },
+      'DOC_104:P24': {
+        source: 'SEC FORM 10-Q · CAPITAL ADEQUACY · AUDITED',
+        hash: 'SHA-256: 4c18b902…a13f',
+        highlight: '[P24] Common Equity Tier 1 (CET1) ratio strengthened to 13.4%, maintaining a 290 bps buffer above the 10.5% regulatory floor.'
+      },
+      '10Q_N14:P2': {
+        source: 'FORM 10-Q NOTE 14 · FEE REVENUE · AUDITED',
+        hash: 'SHA-256: 7d91e330…58ba',
+        highlight: '[P2] Treasury management fee revenue increased 14.8% YoY to $312M, diversifying non-interest income streams.'
+      },
+      'CRE_R02:P7': {
+        source: 'CREDIT RISK REPORT · NPL RESERVES',
+        hash: 'SHA-256: 2e84f119…9c02',
+        highlight: '[P7] Non-performing loan provisions rose 18% QoQ as regional office vacancy rates reached 19.4%.'
+      },
+      'DOC_B04:P11': {
+        source: 'CREDIT SUPPLEMENT · CRE MATURITY',
+        hash: 'SHA-256: 8a03c774…e41d',
+        highlight: '[P11] Office CRE loans totaling $1.8B mature over 18 months, with 22% repricing above 7.2% coupons.'
+      },
+      'DOC_B04:P18': {
+        source: 'Q3 FUNDING SENSITIVITY FILING',
+        hash: 'SHA-256: 1b66d092…33fe',
+        highlight: '[P18] Cumulative interest-bearing deposit beta accelerated from 0.31 in Q2 to 0.44 in Q3.'
+      },
+      'CALL_Q3:P2': {
+        source: 'Q3 EARNINGS CALL · UNVERIFIED COMMENTARY',
+        hash: 'SHA-256: 0f22a814…77cd',
+        highlight: '[P2] Management stated "CRE loss exposure remains minimal," but declined to provide granular LTV schedules.'
+      }
+    };
+
+    function loadCitation(id, claimLabel) {
+      var data = citations[id];
+      if (!data) return;
+      document.getElementById('glassbox-doc-id').textContent = '[' + id + ']';
+      document.getElementById('lineage-claim').textContent = claimLabel;
+      document.getElementById('glassbox-source').textContent = data.source;
+      document.getElementById('glassbox-highlight').textContent = data.highlight;
+      document.getElementById('glassbox-hash').textContent = data.hash;
+    }
+
+    function setSummaryLang(lang) {
+      var enBtn = document.getElementById('sum-en');
+      var taBtn = document.getElementById('sum-ta');
+      var txt = document.getElementById('verdict-summary');
+      if (lang === 'ta') {
+        taBtn.className = 'px-2.5 py-0.5 bg-burgundy text-cream font-mono text-xs font-semibold';
+        enBtn.className = 'px-2.5 py-0.5 text-ink hover:text-burgundy font-mono text-xs font-semibold';
+        txt.textContent = 'வலுவான வைப்புத்தொகை மற்றும் மூலதனம் கடன் அபாயங்களை விட அதிகமாக உள்ளது. போலியான வதந்தி நீக்கப்பட்டது.';
+      } else {
+        enBtn.className = 'px-2.5 py-0.5 bg-burgundy text-cream font-mono text-xs font-semibold';
+        taBtn.className = 'px-2.5 py-0.5 text-ink hover:text-burgundy font-mono text-xs font-semibold';
+        txt.textContent = 'Core deposit margins and CET1 buffers outweigh office CRE repricing risk. Quarantined liquidity rumour excluded.';
+      }
+    }
+
+    function injectShock(e) {
+      e.preventDefault();
+      var val = document.getElementById('shock-input').value.trim();
+      var banner = document.getElementById('shock-banner');
+      document.getElementById('shock-status-text').textContent = 'SHOCK INJECTED: "' + val + '" — Courtroom re-evaluated.';
+      banner.classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>
