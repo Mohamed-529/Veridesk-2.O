@@ -56,7 +56,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
         {/* BULL AGENT */}
         <section
           aria-labelledby="bull-heading"
-          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4"
+          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4 editorial-card"
         >
           <div className="flex flex-col gap-4">
             <header className="flex flex-col gap-2 border-b-2 border-ink pb-3">
@@ -112,7 +112,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
         {/* BEAR AGENT */}
         <section
           aria-labelledby="bear-heading"
-          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4"
+          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4 editorial-card"
         >
           <div className="flex flex-col gap-4">
             <header className="flex flex-col gap-2 border-b-2 border-ink pb-3">
@@ -168,7 +168,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
         {/* FORENSIC SKEPTIC */}
         <section
           aria-labelledby="skeptic-heading"
-          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4"
+          className="bg-cream border border-ink p-5 flex flex-col justify-between gap-4 editorial-card"
         >
           <div className="flex flex-col gap-4">
             <header className="flex flex-col gap-2 border-b-2 border-ink pb-3">
@@ -244,7 +244,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <section
           aria-labelledby="verdict-heading"
-          className="lg:col-span-5 bg-cream border border-ink p-5 flex flex-col justify-between gap-4"
+          className="lg:col-span-5 bg-cream border border-ink p-5 flex flex-col justify-between gap-4 editorial-card"
         >
           <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
             <h2 id="verdict-heading" className="font-serif font-bold text-xl text-burgundy tracking-tight">
@@ -326,7 +326,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
         {/* CITATION GLASSBOX */}
         <section
           aria-labelledby="glassbox-heading"
-          className="lg:col-span-7 bg-cream border border-ink p-5 flex flex-col justify-between gap-3"
+          className="lg:col-span-7 bg-cream border border-ink p-5 flex flex-col justify-between gap-3 editorial-card"
         >
           <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
             <div className="flex items-center gap-3">

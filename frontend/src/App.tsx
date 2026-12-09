@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { fetchResearch, submitMarketShock } from "./api";
 import { CrimeBoardTab } from "./components/CrimeBoardTab";
+import { EditorialCursor } from "./components/EditorialCursor";
 import { ForecastLabTab } from "./components/ForecastLabTab";
 import { RiskLabTab } from "./components/RiskLabTab";
 import { ShockAuditTab } from "./components/ShockAuditTab";
@@ -61,7 +62,8 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto">
+    <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto relative">
+      <EditorialCursor />
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
@@ -166,7 +168,7 @@ export default function App() {
           Error: {error}
         </div>
       ) : data ? (
-        <>
+        <div key={activeTab} className="animate-panel">
           {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
           {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
           {activeTab === "shock-audit" && (
@@ -180,7 +182,7 @@ export default function App() {
             />
           )}
           {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
-        </>
+        </div>
       ) : null}
     </div>
   );
