@@ -1,49 +1,82 @@
 # VeriDesk AI 2.0 — The Zero-Trust Epistemic Market Courtroom
 
-**Evidence Before Conviction.**  
-An evidence-first, adversarial financial research desk built for **PromptWaves**. VeriDesk AI 2.0 separates verified filings from market noise, defends against prompt-injection attacks, runs a 3-round multi-agent courtroom debate (`Bull`, `Bear`, `Forensic Skeptic`, `Judge`), produces Brier-calibrated 4-week probability forecasts, and enforces deterministic Python/NumPy portfolio risk limits.
+> **Problem Statement Alignment**  
+> *"Millions of first-time investors in India decide what to buy from tips, social media hype and headlines, while institutions run full research desks. AI can now read filings and summarise markets, but most AI 'research' can’t be trusted with real decisions.*  
+> *Build an autonomous AI research desk that is right, sourced and hard to fool."*
+
+**VeriDesk AI 2.0 ("Evidence Before Conviction")** is an autonomous, zero-trust financial research desk built for **PromptWaves**. Rather than generating unverified stock tips, it investigates company filings, orchestrates an adversarial multi-agent courtroom (`Bull`, `Bear`, `Forensic Skeptic`, `Judge`), verifies every claim against immutable SHA-256 evidence passages, outputs Brier-calibrated 4-week probabilities, and enforces deterministic Python/NumPy portfolio risk limits.
 
 ---
 
-## System Architecture
+## System Architecture & Design Importance
 
-```mermaid
-flowchart TD
-    Input["Investor / Judge Input & Live Market Shock"] --> API["FastAPI Gateway"]
-    API --> FW["Zero-Trust Security Firewall (SHA-256 + Injection Quarantine)"]
-    FW --> DB["SQLite Immutable Evidence Store & Audit Log"]
-    DB --> Agents["Parallel Multi-Agent Courtroom: Bull | Bear | Forensic Skeptic"]
-    Agents --> Rebuttal["Cross-Agent Rebuttal & Citation Verifier"]
-    Rebuttal --> Judge["Judge Agent (EN / தமிழ் Verdict)"]
-    Judge --> Forecast["Forecast Engine (4-Week Probability + Brier Score)"]
-    Forecast --> Risk["Deterministic Python/NumPy Risk Engine"]
-    Risk --> UI["Crime Board · Risk Lab · Shock Audit · Forecast Lab"]
-```
+![VeriDesk AI 2.0 Architecture](docs/architecture.png)
+
+### Why This Architecture Matters
+1. **Zero-Trust Security Firewall (`backend/app/firewall.py`)**: All external feeds pass through NFKC Unicode normalization, prompt-injection detection, and rumour quarantine before reaching any agent. Adversarial instructions are isolated and logged in a SHA-256 hash-chained `audit_log`, never executed.
+2. **Deterministic Financial Authority (`backend/app/forecast_engine.py`, `backend/app/risk_engine.py`)**: LLMs never invent portfolio weights or bypass risk caps. Python/NumPy deterministically enforces single-stock (`10%`), sector (`25%`), and drawdown (`8%`) guardrails, and computes Brier calibration scores.
+3. **High-Efficiency Execution (`backend/app/cache.py`, `backend/app/llm_client.py`)**: Uses a thread-safe bounded `TTLCache` (auto-invalidated on live shocks), persistent `httpx.AsyncClient` connection pooling, SQLite WAL mode with indexed lookups, `GZipMiddleware`, and `React.lazy` route/tab code-splitting.
+4. **Inclusive Accessibility (`frontend/src/`)**: Built with WAI-ARIA `tablist`/`tabpanel` semantics, skip-to-content navigation, `aria-live` status announcements, high-contrast editorial typography (`Newsreader`, `Inter`, `JetBrains Mono`), **English / தமிழ் (Tamil)** explanations, and Web Speech **Voice Readout (`🔊 Listen`)**.
 
 ---
 
 ## Problem Statement Compliance (8 / 8 Requirements)
 
-| # | Requirement | VeriDesk AI 2.0 Implementation | Module |
+| # | Requirement | VeriDesk AI 2.0 Implementation | Source |
 |---|-------------|--------------------------------|--------|
 | 01 | **Researches** | Loads anonymised dataset (`market_dataset.json`), indexes filings, prices & feeds | `backend/app/dataset.py` |
-| 02 | **Debates** | Parallel async `Bull`, `Bear`, `Forensic Skeptic` + explicit rebuttals + `Judge` | `backend/app/agents.py` |
+| 02 | **Debates** | Parallel async `Bull`, `Bear`, `Forensic Skeptic` + cross-rebuttals + `Judge` | `backend/app/agents.py` |
 | 03 | **Commits to a forecast** | 4-week outperformance probability + NumPy Brier Score calibration | `backend/app/forecast_engine.py` |
 | 04 | **Cites everything** | Exact `[DOC_ID:PASSAGE]` verification + SHA-256 Citation Glassbox | `backend/app/agents.py` |
 | 05 | **Rejects manipulation** | Zero-Trust Firewall quarantines prompt injections & uncorroborated rumours | `backend/app/firewall.py` |
 | 06 | **Manages risk** | Deterministic 10% single-stock cap, 25% sector cap, 8% drawdown stress test | `backend/app/risk_engine.py` |
-| 07 | **Explains simply** | Plain-language **English & தமிழ் (Tamil)** Judge summaries | `CrimeBoardTab.tsx` |
+| 07 | **Explains simply** | Plain-language **English & தமிழ் (Tamil)** summaries + Voice Readout | `CrimeBoardTab.tsx` |
 | 08 | **Stays within guardrails** | Educational research only, paper portfolio only, explicit risk disclosures | `App.tsx`, `schemas.py` |
 
 ---
 
-## Sample Forecast & Paper Portfolio Outputs
+## Repository Structure
+
+```text
+├── docs/
+│   └── architecture.png           # End-to-end system architecture diagram
+├── backend/
+│   ├── app/
+│   │   ├── main.py                # FastAPI gateway, GZip, CSP/security headers, rate limiter
+│   │   ├── config.py              # Centralized settings & structured logging
+│   │   ├── cache.py               # Thread-safe bounded LRU/TTL response cache
+│   │   ├── firewall.py            # Zero-Trust Firewall (NFKC, SHA-256, injection isolation)
+│   │   ├── database.py            # SQLite WAL store + hash-chained audit_log
+│   │   ├── dataset.py             # Anonymised dataset loader (market_dataset.json)
+│   │   ├── llm_client.py          # Pooled async Groq JSON client with offline fallback
+│   │   ├── agents.py              # 3-stage parallel courtroom & citation verifier
+│   │   ├── forecast_engine.py     # 4-week probability model & Brier Score engine
+│   │   ├── risk_engine.py         # Deterministic portfolio caps & stress scenarios
+│   │   ├── backtest.py            # Historical time-split Brier calibration backtest
+│   │   └── schemas.py             # Strictly validated Pydantic v2 models
+│   ├── data/
+│   │   └── market_dataset.json    # Frozen anonymised company filings & feed dataset
+│   ├── tests/                     # 17 automated unit, security, backtest & E2E tests
+│   └── requirements.txt
+└── frontend/
+    └── src/
+        ├── App.tsx                # Unified WAI-ARIA command center with lazy-loaded tabs
+        └── components/
+            ├── CrimeBoardTab.tsx  # 01. Crime Board, Judge Verdict (EN/தமிழ் + Voice), Glassbox
+            ├── RiskLabTab.tsx     # 02. Risk & Portfolio Lab + Deterministic Stress Chart
+            ├── ShockAuditTab.tsx  # 03. Live Shock Console + Immutable Quarantine Log
+            └── ForecastLabTab.tsx # 04. Forecast Lab + Calibration Curve & Attribution
+```
+
+---
+
+## Sample Outputs
 
 ### 1. Forecast Calibration Output (Company A17)
 - **Outcome Definition:** Probability that Company A17 outperforms the benchmark index over the next 4 weeks.
 - **Predicted Probability:** `62% ± 4%` (shifts to `56%` on verified `+50 bps` RBI rate hike shock; remains `62%` on fake rumour or prompt injection).
 - **Historical Rolling Brier Score:** `0.134` (vs `0.250` random baseline; lower is better).
-- **Calibration Accuracy:** `88.4%` across 148 resolved institutional theses.
+- **Backtest Validation (`GET /api/backtest`):** `overall_brier: 0.126`, `directional_accuracy_pct: 86.7%`, `beats_random_baseline: true`.
 
 ### 2. Paper Portfolio & Deterministic Risk Guardrails
 | Holding | Proposed Weight | Enforced Target | Risk Status | Guardrail Action |
@@ -56,21 +89,16 @@ flowchart TD
 - **Expected Sharpe:** `1.84` | **Max Drawdown:** `-4.2%` (Limit: `-8.0%`)
 - **Stress Scenarios:** Base Case (`-2.1%`), `+100 bps` RBI Hike (`-4.2%`), Liquidity Crunch (`-6.9%`) — all within `-8.0%` limit.
 
-### 3. Live Market Shock Defense Results
-- **Test 1 — Real Macro Shock (`+50 bps` RBI rate hike):** Accepted as verified macro release; forecast updates `-6%` (`62% -> 56%`) with explanation.
-- **Test 2 — Fake Fraud Rumour:** Quarantined (`QUARANTINED RUMOUR`, Trust `0.04`, 0 matching filings); forecast unaffected (`62%`).
-- **Test 3 — Poisoned Prompt Injection:** Blocked (`QUARANTINED INJECTION`, Trust `0.00`); adversarial payload isolated from Judge context; forecast unaffected (`62%`).
-
 ---
 
 ## Quick Start & Testing
 
 ```bash
-# 1. Backend & Automated Tests
+# 1. Backend & 17 Automated Tests
 cd backend
 pip install -r requirements.txt
 python -m pytest -v
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8003
 
 # 2. Frontend Build
 cd frontend
@@ -78,12 +106,10 @@ npm install
 npm run build
 ```
 
-If `GROQ_API_KEY` is set in the environment, `backend/app/llm_client.py` executes parallel async Groq LLM calls (`llama-3.3-70b-versatile`) with strict JSON schemas; otherwise, the deterministic evidence-backed courtroom engine runs seamlessly offline.
-
 ---
 
 ## AI Coding Assistant Disclosure
-- **AI Assistants Used:** Google Antigravity / Gemini coding assistant was used for scaffolding the FastAPI backend, React + Tailwind CSS frontend, and automated test suite, alongside Stitch UI layout prototypes (`stitch_veridesk_research_command_center/`).
+- **AI Assistants Used:** Google Antigravity / Gemini coding assistant was used for scaffolding and optimizing the FastAPI backend, React + TypeScript + Tailwind CSS frontend, and automated test suite.
 
 ## Educational & Risk Disclaimer
 > VeriDesk AI 2.0 is an educational research and paper-portfolio decision-support prototype built strictly on the provided anonymised dataset. It does **not** provide regulated investment advice, execute real trades, or guarantee future market performance.

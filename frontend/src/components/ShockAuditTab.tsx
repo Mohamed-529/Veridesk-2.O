@@ -87,7 +87,11 @@ export const ShockAuditTab: React.FC<Props> = ({
         </header>
 
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <label htmlFor="audit-shock-input" className="sr-only">
+            Market Shock Feed Input
+          </label>
           <input
+            id="audit-shock-input"
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}

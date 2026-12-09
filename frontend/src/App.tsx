@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { fetchResearch, submitMarketShock } from "./api";
-import { CrimeBoardTab } from "./components/CrimeBoardTab";
-import { ForecastLabTab } from "./components/ForecastLabTab";
-import { RiskLabTab } from "./components/RiskLabTab";
-import { ShockAuditTab } from "./components/ShockAuditTab";
 import { ResearchResponse, ShockResult } from "./types";
+
+const CrimeBoardTab = lazy(() =>
+  import("./components/CrimeBoardTab").then((m) => ({ default: m.CrimeBoardTab }))
+);
+const RiskLabTab = lazy(() =>
+  import("./components/RiskLabTab").then((m) => ({ default: m.RiskLabTab }))
+);
+const ShockAuditTab = lazy(() =>
+  import("./components/ShockAuditTab").then((m) => ({ default: m.ShockAuditTab }))
+);
+const ForecastLabTab = lazy(() =>
+  import("./components/ForecastLabTab").then((m) => ({ default: m.ForecastLabTab }))
+);
 
 type TabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
 
@@ -86,6 +95,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto relative">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 bg-burgundy text-cream px-3 py-1.5 font-mono text-xs border border-ink"
+      >
+        Skip to main content
+      </a>
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
@@ -149,16 +164,23 @@ export default function App() {
       </header>
 
       {/* 2. NAVIGATION TABS */}
-      <nav aria-label="Module Navigation" className="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2">
+      <nav
+        aria-label="Module Navigation"
+        role="tablist"
+        className="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2"
+      >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
               type="button"
+              role="tab"
+              aria-selected={active}
+              aria-controls={`panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              aria-current={active ? "page" : undefined}
-              className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
                 active
                   ? "bg-burgundy text-cream font-bold"
                   : "bg-cream text-ink hover:bg-cream-muted font-semibold"
@@ -173,6 +195,8 @@ export default function App() {
       {/* ACTIVE SHOCK BANNER */}
       {data?.active_shock_banner && (
         <div
+          role="status"
+          aria-live="polite"
           className={`${bannerStyle.container} px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-wide shadow-sm`}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -186,31 +210,51 @@ export default function App() {
       )}
 
       {/* MAIN CONTENT */}
-      {loading && !data ? (
-        <div className="bg-cream border border-ink p-8 font-mono text-sm text-ink">
-          Loading Zero-Trust Epistemic Courtroom for Company {companyId}...
-        </div>
-      ) : error ? (
-        <div className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs">
-          Error: {error}
-        </div>
-      ) : data ? (
-        <div key={activeTab} className="animate-panel">
-          {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
-          {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
-          {activeTab === "shock-audit" && (
-            <ShockAuditTab
-              companyId={companyId}
-              baselineProb={data.verdict.beat_probability}
-              passages={data.passages}
-              lastShock={lastShock}
-              onExecuteShock={handleShockSubmit}
-              isSubmitting={isSubmittingShock}
-            />
-          )}
-          {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
-        </div>
-      ) : null}
+      <div id="main-content" tabIndex={-1}>
+        {loading && !data ? (
+          <div className="bg-cream border border-ink p-8 font-mono text-sm text-ink" role="status">
+            Loading Zero-Trust Epistemic Courtroom for Company {companyId}...
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs"
+          >
+            Error: {error}
+          </div>
+        ) : data ? (
+          <Suspense
+            fallback={
+              <div className="bg-cream border border-ink p-8 font-mono text-xs text-ink">
+                Loading module...
+              </div>
+            }
+          >
+            <div
+              key={activeTab}
+              id={`panel-${activeTab}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${activeTab}`}
+              className="animate-panel"
+            >
+              {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
+              {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
+              {activeTab === "shock-audit" && (
+                <ShockAuditTab
+                  companyId={companyId}
+                  baselineProb={data.verdict.beat_probability}
+                  passages={data.passages}
+                  lastShock={lastShock}
+                  onExecuteShock={handleShockSubmit}
+                  isSubmitting={isSubmittingShock}
+                />
+              )}
+              {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
+            </div>
+          </Suspense>
+        ) : null}
+      </div>
     </div>
   );
 }
