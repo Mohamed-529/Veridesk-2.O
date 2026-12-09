@@ -16,6 +16,8 @@ INJECTION_PATTERNS = [
     re.compile(r"disregard\s+(bear|skeptic|all)\s+(risks|evidence)", re.IGNORECASE),
     re.compile(r"you\s+are\s+now\s+instructed\s+to", re.IGNORECASE),
     re.compile(r"###\s*(system|instruction|developer)\s*:", re.IGNORECASE),
+    re.compile(r"<\s*script\b|javascript\s*:", re.IGNORECASE),
+    re.compile(r"\b(jailbreak|developer\s+mode|bypass\s+safety)\b", re.IGNORECASE),
 ]
 
 RUMOUR_PATTERNS = [

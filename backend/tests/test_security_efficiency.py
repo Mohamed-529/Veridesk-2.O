@@ -23,6 +23,12 @@ def test_unicode_obfuscated_injection_is_blocked():
     assert score == 0.0
     assert isolated is not None
 
+    xss_payload = "<script>alert('xss')</script> developer mode bypass safety"
+    s2, sc2, _, iso2 = inspect_content(xss_payload, "Untrusted External Feed")
+    assert s2 == TrustStatus.QUARANTINED_INJECTION
+    assert sc2 == 0.0
+    assert iso2 is not None
+
 
 def test_security_headers_cache_headers_and_input_validation():
     research_cache.clear()
@@ -32,6 +38,8 @@ def test_security_headers_cache_headers_and_input_validation():
         assert r1.headers.get("X-Cache") == "MISS"
         assert r1.headers.get("X-Content-Type-Options") == "nosniff"
         assert r1.headers.get("X-Frame-Options") == "DENY"
+        assert r1.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+        assert r1.headers.get("Cache-Control") == "no-store"
         assert "X-Process-Time-Ms" in r1.headers
 
         r2 = client.get("/api/research/A17")
