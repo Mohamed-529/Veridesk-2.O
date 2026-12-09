@@ -1,0 +1,187 @@
+import React, { useEffect, useState } from "react";
+import { fetchResearch, submitMarketShock } from "./api";
+import { CrimeBoardTab } from "./components/CrimeBoardTab";
+import { ForecastLabTab } from "./components/ForecastLabTab";
+import { RiskLabTab } from "./components/RiskLabTab";
+import { ShockAuditTab } from "./components/ShockAuditTab";
+import { ResearchResponse, ShockResult } from "./types";
+
+type TabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
+
+export default function App() {
+  const [companyId, setCompanyId] = useState<string>("A17");
+  const [activeTab, setActiveTab] = useState<TabId>("crime-board");
+  const [data, setData] = useState<ResearchResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [topShockInput, setTopShockInput] = useState<string>(
+    "RBI +50bps surprise hike + unverified CRE default rumour"
+  );
+  const [lastShock, setLastShock] = useState<ShockResult | null>(null);
+  const [isSubmittingShock, setIsSubmittingShock] = useState<boolean>(false);
+
+  const loadCompany = async (cid: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchResearch(cid);
+      setData(res);
+      setLastShock(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load VeriDesk research");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCompany(companyId);
+  }, [companyId]);
+
+  const handleShockSubmit = async (feedText: string) => {
+    setIsSubmittingShock(true);
+    try {
+      const result = await submitMarketShock(companyId, feedText);
+      setLastShock(result);
+      if (result.updated_research) {
+        setData(result.updated_research);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to execute market shock");
+    } finally {
+      setIsSubmittingShock(false);
+    }
+  };
+
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "crime-board", label: "01. Crime Board" },
+    { id: "risk-lab", label: "02. Risk & Portfolio Lab" },
+    { id: "shock-audit", label: "03. Shock & Security Audit" },
+    { id: "forecast-lab", label: "04. Forecast Lab" },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto">
+      {/* 1. TOP COMMAND BAR */}
+      <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4 shrink-0">
+          <div className="flex flex-col">
+            <span className="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">
+              VERIDESK AI 2.0
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">
+              Evidence Before Conviction
+            </span>
+          </div>
+          <div className="border border-ink bg-cream-muted px-3 py-1.5 flex items-center gap-2">
+            <span className="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
+            <select
+              aria-label="Company Selector"
+              value={companyId}
+              onChange={(e) => setCompanyId(e.target.value)}
+              className="bg-transparent border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0"
+            >
+              <option value="A17">Company A17</option>
+              <option value="B04">Company B04</option>
+              <option value="G12">Company G12</option>
+            </select>
+          </div>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleShockSubmit(topShockInput);
+          }}
+          className="flex-1 min-w-[260px] flex flex-wrap sm:flex-nowrap items-center gap-2.5"
+        >
+          <label
+            htmlFor="shock-input"
+            className="font-mono text-xs uppercase tracking-wider text-ink font-semibold shrink-0"
+          >
+            Live Market Shock Simulator
+          </label>
+          <input
+            id="shock-input"
+            type="text"
+            value={topShockInput}
+            onChange={(e) => setTopShockInput(e.target.value)}
+            className="flex-1 min-w-0 bg-cream-muted border border-ink px-3 py-1.5 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-burgundy focus:border-burgundy"
+          />
+          <button
+            type="submit"
+            disabled={isSubmittingShock}
+            className="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50"
+          >
+            {isSubmittingShock ? "Running..." : "Inject & Re-run"}
+          </button>
+        </form>
+
+        <div className="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+            ZERO-TRUST FIREWALL: ACTIVE
+          </span>
+        </div>
+      </header>
+
+      {/* 2. NAVIGATION TABS */}
+      <nav aria-label="Module Navigation" className="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2">
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              aria-current={active ? "page" : undefined}
+              className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors ${
+                active
+                  ? "bg-burgundy text-cream font-bold"
+                  : "bg-cream text-ink hover:bg-cream-muted font-semibold"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ACTIVE SHOCK BANNER */}
+      {data?.active_shock_banner && (
+        <div className="bg-burgundy text-cream border border-ink px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs">{data.active_shock_banner}</span>
+          <span className="font-mono text-xs uppercase tracking-wider">
+            Firewall Sanitized · Claims Re-weighted
+          </span>
+        </div>
+      )}
+
+      {/* MAIN CONTENT */}
+      {loading && !data ? (
+        <div className="bg-cream border border-ink p-8 font-mono text-sm text-ink">
+          Loading Zero-Trust Epistemic Courtroom for Company {companyId}...
+        </div>
+      ) : error ? (
+        <div className="bg-cream border-2 border-burgundy p-6 font-mono text-xs text-burgundy">
+          Error: {error}
+        </div>
+      ) : data ? (
+        <>
+          {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
+          {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
+          {activeTab === "shock-audit" && (
+            <ShockAuditTab
+              companyId={companyId}
+              baselineProb={data.verdict.beat_probability}
+              passages={data.passages}
+              lastShock={lastShock}
+              onExecuteShock={handleShockSubmit}
+              isSubmitting={isSubmittingShock}
+            />
+          )}
+          {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
+        </>
+      ) : null}
+    </div>
+  );
+}
