@@ -94,15 +94,16 @@
 ## Quick Start & Testing
 
 ```bash
-# 1. Backend & 17 Automated Tests
+# 1. Backend & 24 Automated Tests (95% Coverage)
 cd backend
 pip install -r requirements.txt
-python -m pytest -v
+python -m pytest --cov=app --cov-report=term-missing -v
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8003
 
-# 2. Frontend Build
+# 2. Frontend Tests & Production Build
 cd frontend
 npm install
+npm test
 npm run build
 ```
 
