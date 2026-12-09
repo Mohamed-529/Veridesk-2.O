@@ -216,16 +216,16 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
               ))}
 
               {data.skeptic.quarantined_items.slice(0, 2).map((q) => (
-                <li key={q.passage_id} className="border-2 border-burgundy bg-cream p-3.5 flex flex-col gap-2">
+                <li key={q.passage_id} className="border border-[#1C1917] bg-[#4A0A0A] text-[#E8D2B5] p-3.5 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider bg-burgundy text-cream px-2 py-0.5">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider bg-[#E8D2B5] text-[#4A0A0A] px-2 py-0.5">
                       {q.trust_status}
                     </span>
-                    <span className="font-mono text-xs font-bold text-burgundy">
+                    <span className="font-mono text-xs font-bold text-[#E8D2B5]">
                       TRUST: {q.trust_score.toFixed(2)}
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-ink leading-relaxed">{q.text}</p>
+                  <p className="text-xs font-semibold text-[#E8D2B5] leading-relaxed">{q.text}</p>
                 </li>
               ))}
             </ul>

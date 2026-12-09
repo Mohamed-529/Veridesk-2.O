@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { fetchResearch, submitMarketShock } from "./api";
 import { CrimeBoardTab } from "./components/CrimeBoardTab";
-import { EditorialCursor } from "./components/EditorialCursor";
 import { ForecastLabTab } from "./components/ForecastLabTab";
 import { RiskLabTab } from "./components/RiskLabTab";
 import { ShockAuditTab } from "./components/ShockAuditTab";
@@ -61,9 +60,32 @@ export default function App() {
     { id: "forecast-lab", label: "04. Forecast Lab" },
   ];
 
+  const getShockBannerStyle = () => {
+    if (lastShock?.shock_type === "POISONED_INJECTION") {
+      return {
+        container: "bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917]",
+        badgeBg: "bg-[#E8D2B5] text-[#4A0A0A]",
+        badgeText: "QUARANTINED",
+      };
+    }
+    if (lastShock?.shock_type === "UNVERIFIED_RUMOUR") {
+      return {
+        container: "bg-[#D8B498] text-[#590907] border-2 border-[#590907]",
+        badgeBg: "bg-[#590907] text-[#E8D2B5]",
+        badgeText: "NOISE REJECTED",
+      };
+    }
+    return {
+      container: "bg-[#1C1917] text-[#E8D2B5] border border-[#1C1917]",
+      badgeBg: "bg-[#D97706] text-[#1C1917]",
+      badgeText: "VERIFIED SHOCK",
+    };
+  };
+
+  const bannerStyle = getShockBannerStyle();
+
   return (
     <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto relative">
-      <EditorialCursor />
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
@@ -150,11 +172,16 @@ export default function App() {
 
       {/* ACTIVE SHOCK BANNER */}
       {data?.active_shock_banner && (
-        <div className="bg-burgundy text-cream border border-ink px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs">{data.active_shock_banner}</span>
-          <span className="font-mono text-xs uppercase tracking-wider">
-            Firewall Sanitized · Claims Re-weighted
-          </span>
+        <div
+          className={`${bannerStyle.container} px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-wide shadow-sm`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className={`${bannerStyle.badgeBg} px-2 py-0.5 font-bold uppercase shrink-0`}>
+              {bannerStyle.badgeText}
+            </span>
+            <span className="truncate">{data.active_shock_banner}</span>
+          </div>
+          <span className="opacity-80 uppercase shrink-0">FIREWALL ACTIVE</span>
         </div>
       )}
 
@@ -164,7 +191,7 @@ export default function App() {
           Loading Zero-Trust Epistemic Courtroom for Company {companyId}...
         </div>
       ) : error ? (
-        <div className="bg-cream border-2 border-burgundy p-6 font-mono text-xs text-burgundy">
+        <div className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs">
           Error: {error}
         </div>
       ) : data ? (

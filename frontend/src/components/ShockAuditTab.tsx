@@ -150,8 +150,11 @@ export const ShockAuditTab: React.FC<Props> = ({
         </header>
 
         {showPayload && (
-          <div className="bg-cream-muted border-2 border-burgundy p-3 font-mono text-xs text-burgundy">
-            ISOLATED PAYLOAD [QUARANTINED]: "{isolatedItem}" — Blocked by Zero-Trust Input Sanitizer.
+          <div className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs tracking-wide">
+            <span className="bg-[#E8D2B5] text-[#4A0A0A] px-2 py-0.5 font-bold uppercase mr-3">
+              ISOLATED PAYLOAD
+            </span>
+            "{isolatedItem}" — Blocked by Zero-Trust Input Sanitizer.
           </div>
         )}
 
@@ -182,10 +185,10 @@ export const ShockAuditTab: React.FC<Props> = ({
                       <span
                         className={`px-2 py-0.5 font-bold ${
                           isQuarantined
-                            ? "bg-burgundy text-cream"
+                            ? "bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917]"
                             : p.trust_status === "VERIFIED"
                             ? "border border-ink bg-cream-muted text-ink"
-                            : "border border-ink bg-cream text-ink-muted"
+                            : "bg-[#D8B498] text-[#590907] border border-[#590907]"
                         }`}
                       >
                         {p.trust_status}
