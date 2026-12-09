@@ -9,7 +9,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from .agents import build_courtroom_analysis
+from .agents import build_courtroom_analysis_async
+from .backtest import run_brier_backtest
 from .database import get_passages_for_company, init_db, log_audit_event, upsert_passages
 from .dataset import COMPANIES, get_initial_passages
 from .firewall import build_evidence_passage
@@ -43,17 +44,22 @@ def health_check():
     return {"status": "ok", "firewall": "ZERO-TRUST FIREWALL: ACTIVE", "version": "2.0.0"}
 
 
+@app.get("/api/backtest")
+def get_backtest():
+    return run_brier_backtest()
+
+
 @app.get("/api/research/{company_id}", response_model=ResearchResponse)
-def get_research(company_id: str):
+async def get_research(company_id: str):
     cid = company_id.upper()
     if cid not in COMPANIES:
         raise HTTPException(status_code=404, detail=f"Unknown company {company_id}")
     passages = get_passages_for_company(cid)
-    return build_courtroom_analysis(cid, passages)
+    return await build_courtroom_analysis_async(cid, passages)
 
 
 @app.post("/api/shock", response_model=ShockResult)
-def inject_market_shock(payload: ShockRequest):
+async def inject_market_shock(payload: ShockRequest):
     cid = payload.company_id.upper()
     if cid not in COMPANIES:
         raise HTTPException(status_code=404, detail=f"Unknown company {payload.company_id}")
@@ -90,7 +96,7 @@ def inject_market_shock(payload: ShockRequest):
     )
 
     passages = get_passages_for_company(cid)
-    baseline = build_courtroom_analysis(cid, passages, shock_delta_pct=0)
+    baseline = await build_courtroom_analysis_async(cid, passages, shock_delta_pct=0)
     pre_prob = baseline.verdict.beat_probability
 
     if record.trust_status == TrustStatus.QUARANTINED_INJECTION:
@@ -122,7 +128,7 @@ def inject_market_shock(payload: ShockRequest):
         firewall_blocked = False
 
     banner = f'SHOCK INJECTED: "{text}" — {status_badge}'
-    updated = build_courtroom_analysis(
+    updated = await build_courtroom_analysis_async(
         cid,
         passages,
         shock_delta_pct=delta_pct,
