@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { VeriDeskShowcase } from "./VeriDeskShowcase";
 
 export type FolioTabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
 
@@ -134,6 +135,9 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
             </div>
           </div>
         </main>
+
+        {/* FORM-FIT STYLE INTERACTIVE FRAMER MOTION SHOWCASE */}
+        <VeriDeskShowcase />
 
         {/* FULL-PAGE BROADSHEET INDEX (4 Editions) */}
         <nav
