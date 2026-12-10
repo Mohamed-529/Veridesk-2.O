@@ -66,9 +66,9 @@ export const ShockAuditTab: React.FC<Props> = ({
   return (
     <div className="flex flex-col gap-5">
       {/* LIVE SIMULATOR CONSOLE */}
-      <section aria-labelledby="sim-heading" className="bg-cream border border-ink p-5 flex flex-col gap-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-3">
-          <h1 id="sim-heading" className="font-serif font-bold text-2xl text-burgundy tracking-tight">
+      <section aria-labelledby="sim-heading" className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1C1917] pb-3">
+          <h1 id="sim-heading" className="font-serif font-bold text-2xl text-[#115E59] tracking-tight">
             LIVE SHOCK &amp; PROMPT-INJECTION CONSOLE
           </h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +78,7 @@ export const ShockAuditTab: React.FC<Props> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handlePreset(p.text)}
-                className="px-3 py-1.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-xs font-semibold transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 border-2 border-[#1C1917] bg-[#FAF6F0] hover:bg-[#115E59] hover:text-white font-mono text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {p.label}
               </button>
@@ -95,12 +95,12 @@ export const ShockAuditTab: React.FC<Props> = ({
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            className="flex-1 bg-[#FAF6F0] border-2 border-[#1C1917] px-4 py-2.5 font-mono text-xs text-ink focus:outline-none focus:border-[#590907] focus-visible:ring-2 focus-visible:ring-[#590907]"
+            className="flex-1 bg-[#FFFFFF] border-2 border-[#1C1917] px-4 py-2.5 font-mono text-xs text-[#1C1917] focus:outline-none focus:border-[#115E59] focus-visible:ring-2 focus-visible:ring-[#115E59]"
           />
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2.5 bg-[#115E59] text-white font-sans font-semibold text-xs uppercase tracking-wider border-2 border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? "Running Firewall..." : "Execute Live Shock"}
           </button>
@@ -109,53 +109,59 @@ export const ShockAuditTab: React.FC<Props> = ({
 
       {/* BEFORE VS AFTER IMPACT */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-        <section className="bg-cream border border-ink p-5 flex flex-col justify-between gap-3">
-          <header className="flex items-center justify-between border-b-2 border-ink pb-2">
-            <h2 className="font-serif font-bold text-xl text-ink tracking-tight">PRE-SHOCK THESIS</h2>
-            <span className="font-mono text-xs font-bold text-ink">BASELINE</span>
+        <section className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col justify-between gap-3">
+          <header className="flex items-center justify-between border-b-2 border-[#1C1917] pb-2">
+            <h2 className="font-serif font-bold text-xl text-[#1C1917] tracking-tight">PRE-SHOCK THESIS</h2>
+            <span className="font-mono text-xs font-bold text-[#1C1917]">BASELINE</span>
           </header>
           <div className="flex items-baseline gap-4">
-            <span className="font-serif font-bold text-4xl text-ink tabular-nums">
+            <span className="font-serif font-bold text-4xl text-[#1C1917] tabular-nums">
               {lastShock ? lastShock.pre_prob : baselineProb}%
             </span>
             <span className="font-mono text-xs text-ink-muted">Probability to Beat Index (±4%)</span>
           </div>
-          <p className="text-sm text-ink leading-relaxed">
+          <p className="text-sm text-[#1C1917] leading-relaxed">
             Baseline thesis anchored on audited quarterly filings and verified evidence passages.
           </p>
         </section>
 
-        <section className="bg-cream border-2 border-burgundy p-5 flex flex-col justify-between gap-3">
-          <header className="flex items-center justify-between border-b-2 border-ink pb-2">
-            <h2 className="font-serif font-bold text-xl text-burgundy tracking-tight">POST-SHOCK THESIS</h2>
-            <span className="font-mono text-xs font-bold bg-burgundy text-cream px-2 py-0.5">{deltaLabel}</span>
+        <section className="bg-[#FFFFFF] border-2 border-[#115E59] p-5 flex flex-col justify-between gap-3">
+          <header className="flex items-center justify-between border-b-2 border-[#1C1917] pb-2">
+            <h2 className="font-serif font-bold text-xl text-[#115E59] tracking-tight">POST-SHOCK THESIS</h2>
+            <span
+              className={`font-mono text-xs font-bold px-2 py-0.5 ${
+                lastShock?.firewall_blocked ? "bg-[#701A75] text-[#FAF6F0]" : "bg-[#C2410C] text-white"
+              }`}
+            >
+              {deltaLabel}
+            </span>
           </header>
           <div className="flex items-baseline gap-4">
-            <span className="font-serif font-bold text-4xl text-burgundy tabular-nums">{postProb}%</span>
-            <span className="font-mono text-xs text-burgundy font-semibold">{statusLabel}</span>
+            <span className="font-serif font-bold text-4xl text-[#115E59] tabular-nums">{postProb}%</span>
+            <span className="font-mono text-xs text-[#C2410C] font-semibold">{statusLabel}</span>
           </div>
-          <p className="text-sm text-ink leading-relaxed">{explanation}</p>
+          <p className="text-sm text-[#1C1917] leading-relaxed">{explanation}</p>
         </section>
       </div>
 
       {/* IMMUTABLE EVIDENCE & QUARANTINE LOG */}
-      <section aria-labelledby="log-heading" className="bg-cream border border-ink p-5 flex flex-col gap-4">
-        <header className="flex items-center justify-between border-b-2 border-ink pb-3">
-          <h2 id="log-heading" className="font-serif font-bold text-xl text-burgundy tracking-tight">
+      <section aria-labelledby="log-heading" className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-4">
+        <header className="flex items-center justify-between border-b-2 border-[#1C1917] pb-3">
+          <h2 id="log-heading" className="font-serif font-bold text-xl text-[#115E59] tracking-tight">
             IMMUTABLE EVIDENCE &amp; QUARANTINE LOG
           </h2>
           <button
             type="button"
             onClick={() => setShowPayload((s) => !s)}
-            className="px-3 py-1 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-xs font-semibold transition-colors"
+            className="px-3 py-1 border-2 border-[#1C1917] bg-[#FAF6F0] hover:bg-[#701A75] hover:text-[#FAF6F0] font-mono text-xs font-semibold transition-colors cursor-pointer"
           >
             {showPayload ? "Hide Isolated Payload" : "Inspect Isolated Payload"}
           </button>
         </header>
 
         {showPayload && (
-          <div className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs tracking-wide">
-            <span className="bg-[#E8D2B5] text-[#4A0A0A] px-2 py-0.5 font-bold uppercase mr-3">
+          <div className="bg-[#701A75] text-[#FAF6F0] border-2 border-[#1C1917] px-4 py-3 font-mono text-xs tracking-wide">
+            <span className="bg-[#FAF6F0] text-[#701A75] px-2 py-0.5 font-bold uppercase mr-3">
               ISOLATED PAYLOAD
             </span>
             "{isolatedItem}" — Blocked by Zero-Trust Input Sanitizer.
@@ -189,10 +195,10 @@ export const ShockAuditTab: React.FC<Props> = ({
                       <span
                         className={`px-2 py-0.5 font-bold ${
                           isQuarantined
-                            ? "bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917]"
+                            ? "bg-[#701A75] text-[#FAF6F0] border border-[#1C1917]"
                             : p.trust_status === "VERIFIED"
-                            ? "border border-ink bg-cream-muted text-ink"
-                            : "bg-[#D8B498] text-[#590907] border border-[#590907]"
+                            ? "bg-[#115E59] text-white border border-[#1C1917]"
+                            : "bg-[#FAF6F0] text-[#CA8A04] border border-[#CA8A04]"
                         }`}
                       >
                         {p.trust_status}

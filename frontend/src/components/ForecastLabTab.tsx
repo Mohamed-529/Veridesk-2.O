@@ -18,38 +18,38 @@ export const ForecastLabTab: React.FC<Props> = ({ forecast }) => {
     <div className="flex flex-col gap-5">
       {/* TOP METRIC BANNER */}
       <section aria-label="Forecast Calibration Metrics" className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <article className="bg-burgundy text-cream border border-ink p-5 flex flex-col gap-1">
-          <span className="font-mono text-xs uppercase tracking-wider text-cream-muted">
+        <article className="bg-[#115E59] text-white border-2 border-[#1C1917] p-5 flex flex-col gap-1">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#FAF6F0]">
             Historical Rolling Brier Score
           </span>
-          <span className="font-serif font-bold text-4xl text-cream tabular-nums">
+          <span className="font-serif font-bold text-4xl text-white tabular-nums">
             {forecast.brier_score.toFixed(3)}
           </span>
-          <span className="font-mono text-xs text-cream-muted">0.000 Ideal · 0.250 Random Guess</span>
+          <span className="font-mono text-xs text-[#FAF6F0] opacity-90">0.000 Ideal · 0.250 Random Guess</span>
         </article>
-        <article className="bg-cream border border-ink p-5 flex flex-col gap-1">
+        <article className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-1">
           <span className="font-mono text-xs uppercase tracking-wider text-ink-muted">Calibration Accuracy</span>
-          <span className="font-serif font-bold text-4xl text-burgundy tabular-nums">
+          <span className="font-serif font-bold text-4xl text-[#CA8A04] tabular-nums">
             {forecast.calibration_accuracy_pct.toFixed(1)}%
           </span>
-          <span className="font-mono text-xs text-ink">
+          <span className="font-mono text-xs text-[#1C1917]">
             Across {forecast.resolved_theses_count} resolved institutional theses
           </span>
         </article>
-        <article className="bg-cream border border-ink p-5 flex flex-col gap-1">
+        <article className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-1">
           <span className="font-mono text-xs uppercase tracking-wider text-ink-muted">Forecast Horizon</span>
-          <span className="font-serif font-bold text-4xl text-ink tabular-nums">
+          <span className="font-serif font-bold text-4xl text-[#1C1917] tabular-nums">
             {forecast.horizon_weeks} Weeks
           </span>
-          <span className="font-mono text-xs text-ink">{forecast.outcome_definition}</span>
+          <span className="font-mono text-xs text-[#1C1917]">{forecast.outcome_definition}</span>
         </article>
       </section>
 
       {/* CALIBRATION CURVE */}
-      <section aria-labelledby="calib-heading" className="bg-cream border border-ink p-5 flex flex-col gap-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-3">
+      <section aria-labelledby="calib-heading" className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1C1917] pb-3">
           <div>
-            <h2 id="calib-heading" className="font-serif font-bold text-xl text-burgundy tracking-tight">
+            <h2 id="calib-heading" className="font-serif font-bold text-xl text-[#115E59] tracking-tight">
               CALIBRATION CURVE — PREDICTED VS. ACTUAL OUTCOME FREQUENCY
             </h2>
             <p className="font-mono text-xs text-ink-muted mt-0.5">
@@ -58,11 +58,11 @@ export const ForecastLabTab: React.FC<Props> = ({ forecast }) => {
           </div>
           <div className="flex items-center gap-4 font-mono text-xs">
             <span className="text-ink-muted">--- Perfect Calibration</span>
-            <span className="font-bold text-burgundy">● VeriDesk AI 2.0</span>
+            <span className="font-bold text-[#CA8A04]">● VeriDesk AI 2.0</span>
           </div>
         </header>
 
-        <div className="bg-cream-muted border border-ink p-4">
+        <div className="bg-[#FAF6F0] border border-[#1C1917] p-4">
           <svg
             viewBox="0 0 760 220"
             className="w-full h-56"
@@ -76,9 +76,9 @@ export const ForecastLabTab: React.FC<Props> = ({ forecast }) => {
 
             <line x1="60" y1="180" x2="720" y2="20" stroke="#44403C" strokeDasharray="5,5" strokeWidth="1.8" />
 
-            <polyline fill="none" stroke="#590907" strokeWidth="3" points={polylineStr} />
+            <polyline fill="none" stroke="#CA8A04" strokeWidth="3" points={polylineStr} />
             {points.map((p) => (
-              <circle key={p.predicted_pct} cx={p.x} cy={p.y} r="5" fill="#590907" />
+              <circle key={p.predicted_pct} cx={p.x} cy={p.y} r="5" fill="#115E59" />
             ))}
 
             <text x="48" y="184" textAnchor="end" fill="#1C1917" fontSize="11" fontFamily="JetBrains Mono">
@@ -104,9 +104,9 @@ export const ForecastLabTab: React.FC<Props> = ({ forecast }) => {
       </section>
 
       {/* FEATURE ATTRIBUTION TABLE */}
-      <section aria-labelledby="attr-heading" className="bg-cream border border-ink p-5 flex flex-col gap-3">
-        <header className="flex items-center justify-between border-b-2 border-ink pb-2">
-          <h2 id="attr-heading" className="font-serif font-bold text-xl text-burgundy tracking-tight">
+      <section aria-labelledby="attr-heading" className="bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col gap-3">
+        <header className="flex items-center justify-between border-b-2 border-[#1C1917] pb-2">
+          <h2 id="attr-heading" className="font-serif font-bold text-xl text-[#115E59] tracking-tight">
             QUANTITATIVE FEATURE ATTRIBUTION
           </h2>
           <span className="font-mono text-xs text-ink-muted">MATHEMATICAL MODEL WEIGHTS (SUM = 1.00)</span>
@@ -115,30 +115,28 @@ export const ForecastLabTab: React.FC<Props> = ({ forecast }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b-2 border-ink font-mono text-[11px] uppercase text-ink-muted">
+              <tr className="border-b-2 border-[#1C1917] font-mono text-[11px] uppercase text-ink-muted">
                 <th className="py-2 pr-4">Quantitative Input</th>
                 <th className="py-2 pr-4">Model Weight</th>
                 <th className="py-2 pr-4">Observed Value</th>
                 <th className="py-2">Marginal Contribution</th>
               </tr>
             </thead>
-            <tbody className="font-mono text-xs divide-y divide-ink">
+            <tbody className="font-mono text-xs divide-y divide-[#1C1917]">
               {forecast.feature_attributions.map((row, idx) => (
                 <tr key={row.feature_name}>
-                  <td className="py-2.5 pr-4 font-bold text-ink">{row.feature_name}</td>
+                  <td className="py-2.5 pr-4 font-bold text-[#1C1917]">{row.feature_name}</td>
                   <td
                     className={`py-2.5 pr-4 font-bold tabular-nums ${
-                      idx === 0 ? "text-burgundy" : "text-ink"
+                      idx === 0 ? "text-[#115E59]" : "text-[#1C1917]"
                     }`}
                   >
                     {row.weight.toFixed(2)}
                   </td>
-                  <td className="py-2.5 pr-4 text-ink">{row.observed_value}</td>
+                  <td className="py-2.5 pr-4 text-[#1C1917]">{row.observed_value}</td>
                   <td
                     className={`py-2.5 font-bold tabular-nums ${
-                      row.marginal_contribution.startsWith("-") || idx === 0
-                        ? "text-burgundy"
-                        : "text-ink"
+                      row.marginal_contribution.startsWith("-") ? "text-[#C2410C]" : "text-[#115E59]"
                     }`}
                   >
                     {row.marginal_contribution}

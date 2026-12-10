@@ -4,14 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        sage: "#A5A79B",
-        "sage-dark": "#8E9084",
-        cream: "#E8D2B5",
-        "cream-muted": "#DEC4A3",
+        sage: "#FAF6F0",
+        "sage-dark": "#EDE5D8",
+        cream: "#FFFFFF",
+        "cream-muted": "#FAF6F0",
         ink: "#1C1917",
         "ink-muted": "#44403C",
-        burgundy: "#590907",
-        "burgundy-hover": "#420605",
+        burgundy: "#115E59",
+        "burgundy-hover": "#0F4C48",
+        ivory: "#FAF6F0",
+        "peacock-teal": "#115E59",
+        "peacock-hover": "#0F4C48",
+        terracotta: "#C2410C",
+        ochre: "#CA8A04",
+        plum: "#701A75",
       },
       fontFamily: {
         serif: ['"Newsreader"', '"Instrument Serif"', "Georgia", "serif"],

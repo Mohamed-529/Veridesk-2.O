@@ -77,21 +77,21 @@ export default function App() {
   const getShockBannerStyle = () => {
     if (lastShock?.shock_type === "POISONED_INJECTION") {
       return {
-        container: "bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917]",
-        badgeBg: "bg-[#E8D2B5] text-[#4A0A0A]",
+        container: "bg-[#701A75] text-[#FAF6F0] border-2 border-[#1C1917]",
+        badgeBg: "bg-[#FAF6F0] text-[#701A75]",
         badgeText: "QUARANTINED",
       };
     }
     if (lastShock?.shock_type === "UNVERIFIED_RUMOUR") {
       return {
-        container: "bg-[#D8B498] text-[#590907] border-2 border-[#590907]",
-        badgeBg: "bg-[#590907] text-[#E8D2B5]",
+        container: "bg-[#FAF6F0] text-[#C2410C] border-2 border-[#C2410C]",
+        badgeBg: "bg-[#C2410C] text-[#FFFFFF]",
         badgeText: "NOISE REJECTED",
       };
     }
     return {
-      container: "bg-[#1C1917] text-[#E8D2B5] border border-[#1C1917]",
-      badgeBg: "bg-[#D97706] text-[#1C1917]",
+      container: "bg-[#1C1917] text-[#FAF6F0] border-2 border-[#1C1917]",
+      badgeBg: "bg-[#CA8A04] text-[#FFFFFF]",
       badgeText: "VERIFIED SHOCK",
     };
   };
@@ -110,25 +110,25 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-sage text-ink p-6 gap-4 max-w-[1440px] mx-auto">
+    <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#1C1917] p-6 gap-4 max-w-[1440px] mx-auto">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 bg-burgundy text-cream px-3 py-1.5 font-mono text-xs border border-ink"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 bg-[#115E59] text-white px-3 py-1.5 font-mono text-xs border-2 border-[#1C1917]"
       >
         Skip to main content
       </a>
       {/* 1. TOP COMMAND BAR */}
-      <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-[#FFFFFF] border-2 border-[#1C1917] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
           <div className="flex flex-col">
-            <span className="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">
+            <span className="font-serif font-bold text-xl tracking-tight text-[#115E59] leading-none">
               VERIDESK AI 2.0
             </span>
             <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">
               Evidence Before Conviction
             </span>
           </div>
-          <div className="border-2 border-[#1C1917] bg-[#FAF6F0] px-3 py-1.5 flex items-center gap-2 focus-within:border-[#590907]">
+          <div className="border-2 border-[#1C1917] bg-[#FFFFFF] px-3 py-1.5 flex items-center gap-2 focus-within:border-[#115E59]">
             <span className="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
             <select
               aria-label="Company Selector"
@@ -141,7 +141,7 @@ export default function App() {
                   setCompanyId(e.target.value);
                 }
               }}
-              className="bg-[#FAF6F0] border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0 cursor-pointer"
+              className="bg-[#FFFFFF] border-0 p-0 pr-5 font-mono text-xs font-bold text-[#1C1917] focus:ring-0 cursor-pointer"
             >
               <option value="A17">Company A17</option>
               <option value="B04">Company B04</option>
@@ -169,11 +169,11 @@ export default function App() {
                   placeholder="e.g. ITC.NS"
                   value={customTicker}
                   onChange={(e) => setCustomTicker(e.target.value)}
-                  className="w-24 bg-white border border-ink px-1.5 py-0.5 font-mono text-xs text-ink"
+                  className="w-24 bg-[#FFFFFF] border-2 border-[#1C1917] focus:border-[#115E59] px-1.5 py-0.5 font-mono text-xs text-[#1C1917] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-2 py-0.5 bg-burgundy text-cream font-mono text-[10px] font-bold uppercase cursor-pointer"
+                  className="px-2 py-0.5 bg-[#115E59] hover:bg-[#0F4C48] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
                 >
                   Go
                 </button>
@@ -191,7 +191,7 @@ export default function App() {
         >
           <label
             htmlFor="shock-input"
-            className="font-mono text-xs uppercase tracking-wider text-ink font-semibold shrink-0"
+            className="font-mono text-xs uppercase tracking-wider text-[#1C1917] font-semibold shrink-0"
           >
             Live Market Shock Simulator
           </label>
@@ -200,20 +200,20 @@ export default function App() {
             type="text"
             value={topShockInput}
             onChange={(e) => setTopShockInput(e.target.value)}
-            className="flex-1 min-w-0 bg-[#FAF6F0] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-ink focus:outline-none focus:border-[#590907] focus-visible:ring-2 focus-visible:ring-[#590907]"
+            className="flex-1 min-w-0 bg-[#FFFFFF] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-[#1C1917] focus:outline-none focus:border-[#115E59] focus-visible:ring-2 focus-visible:ring-[#115E59]"
           />
           <button
             type="submit"
             disabled={isSubmittingShock}
-            className="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            className="px-4 py-1.5 bg-[#115E59] text-white font-sans font-semibold text-xs uppercase tracking-wider border-2 border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {isSubmittingShock ? "Running..." : "Inject & Re-run"}
           </button>
         </form>
 
-        <div className="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0 inline-flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-burgundy" aria-hidden="true" />
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+        <div className="px-3 py-1.5 border-2 border-[#1C1917] bg-[#FAF6F0] shrink-0 inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#115E59]" aria-hidden="true" />
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1C1917]">
             ZERO-TRUST FIREWALL: ACTIVE
           </span>
         </div>
@@ -223,7 +223,7 @@ export default function App() {
       <nav
         aria-label="Module Navigation"
         role="tablist"
-        className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-2"
+        className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1C1917] pb-2"
       >
         <div className="flex flex-wrap items-center gap-2">
           {tabs.map((tab) => {
@@ -237,10 +237,10 @@ export default function App() {
                 aria-selected={active}
                 aria-controls={`panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`px-4 py-2 border-2 border-[#1C1917] font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
                   active
-                    ? "bg-burgundy text-cream font-bold"
-                    : "bg-cream text-ink hover:bg-cream-muted font-semibold"
+                    ? "bg-[#115E59] text-white font-bold"
+                    : "bg-[#FFFFFF] text-[#1C1917] hover:bg-[#FAF6F0] font-semibold"
                 }`}
               >
                 {tab.label}
@@ -252,7 +252,7 @@ export default function App() {
           type="button"
           onClick={() => setShowCover(true)}
           aria-label="Back to Editorial Cover"
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-ink bg-cream hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 border-2 border-[#1C1917] bg-[#FFFFFF] hover:bg-[#FAF6F0] font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Cover</span>
@@ -286,7 +286,7 @@ export default function App() {
           <div
             role="alert"
             aria-live="assertive"
-            className="bg-[#4A0A0A] text-[#E8D2B5] border border-[#1C1917] px-4 py-3 font-mono text-xs"
+            className="bg-[#701A75] text-[#FAF6F0] border-2 border-[#1C1917] px-4 py-3 font-mono text-xs"
           >
             Error: {error}
           </div>
