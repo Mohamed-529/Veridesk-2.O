@@ -60,8 +60,16 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 border-2 border-[#1C1917] bg-[#FFFFFF] text-[#1C1917]">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={scrollToDemo}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#115E59] text-white border-2 border-[#1C1917] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#0F4C48] transition-colors cursor-pointer"
+            >
+              <span>WATCH DEMO</span>
+              <ArrowDown className="w-3.5 h-3.5 animate-bounce" aria-hidden="true" />
+            </button>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1.5 border-2 border-[#1C1917] bg-[#FFFFFF] text-[#1C1917]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#115E59]" aria-hidden="true" />
               <span>FIREWALL: ACTIVE</span>
             </span>
@@ -90,24 +98,15 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
               </p>
             </div>
 
-            {/* Primary Deep Peacock Teal CTA + Scroll to Live Demo */}
-            <div className="flex flex-wrap items-center gap-4">
+            {/* Primary Deep Peacock Teal CTA + Broadsheet Strip */}
+            <div className="flex flex-wrap items-center gap-6">
               <button
                 type="button"
                 onClick={() => onEnterDesk("crime-board")}
-                className="inline-flex items-center gap-4 px-7 py-4 bg-[#115E59] text-white border-2 border-[#1C1917] font-mono text-sm font-bold uppercase tracking-widest hover:bg-[#0F4C48] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-4 px-8 py-4 bg-[#115E59] text-white border-2 border-[#1C1917] font-mono text-sm font-bold uppercase tracking-widest hover:bg-[#0F4C48] transition-colors cursor-pointer"
               >
                 <span>ENTER RESEARCH DESK</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={scrollToDemo}
-                className="inline-flex items-center gap-2.5 px-5 py-4 bg-[#FFFFFF] text-[#1C1917] border-2 border-[#1C1917] font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#FAF6F0] hover:border-[#115E59] hover:text-[#115E59] transition-colors cursor-pointer"
-              >
-                <span>WATCH LIVE DEMO</span>
-                <ArrowDown className="w-4 h-4 animate-bounce" aria-hidden="true" />
               </button>
 
               <div className="flex flex-col font-mono text-xs text-[#1C1917]">
