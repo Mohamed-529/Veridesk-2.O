@@ -161,8 +161,8 @@ describe("VeriDesk AI 2.0 Frontend UI & Accessibility", () => {
   it("renders LandingHome and transitions into Crime Board on CTA click", async () => {
     render(<App />);
 
-    // Landing cover + Framer Motion showcase render first
-    expect(await screen.findByText("Try it yourself →")).toBeInTheDocument();
+    // Landing cover + vertical Framer Motion showcase render first
+    expect(await screen.findByText(/TRY IT YOURSELF/i)).toBeInTheDocument();
     const cta = screen.getByRole("button", { name: /ENTER RESEARCH DESK/i });
     expect(cta).toBeInTheDocument();
     fireEvent.click(cta);
