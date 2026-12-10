@@ -20,6 +20,7 @@ from .config import logger, settings
 from .database import get_passages_for_company, init_db, log_audit_event, upsert_passages
 from .dataset import COMPANIES, get_initial_passages
 from .firewall import build_evidence_passage
+from .live_market import fetch_live_market_research, normalize_ticker
 from .llm_client import close_http_client
 from .schemas import ResearchResponse, ShockRequest, ShockResult, TrustStatus
 
@@ -112,21 +113,36 @@ def get_backtest():
 @app.get("/api/research/{company_id}", response_model=ResearchResponse)
 async def get_research(company_id: str):
     cid = company_id.upper()
-    if cid not in COMPANIES:
-        raise HTTPException(status_code=404, detail=f"Unknown company {company_id}")
-
-    cached = research_cache.get(cid)
-    if cached is not None:
+    if cid in COMPANIES:
+        cached = research_cache.get(cid)
+        if cached is not None:
+            return JSONResponse(
+                content=cached.model_dump(mode="json"),
+                headers={"X-Cache": "HIT"},
+            )
+        passages = get_passages_for_company(cid)
+        result = await build_courtroom_analysis_async(cid, passages)
+        research_cache.set(cid, result)
         return JSONResponse(
-            content=cached.model_dump(mode="json"),
-            headers={"X-Cache": "HIT"},
+            content=result.model_dump(mode="json"),
+            headers={"X-Cache": "MISS"},
         )
 
-    passages = get_passages_for_company(cid)
-    result = await build_courtroom_analysis_async(cid, passages)
-    research_cache.set(cid, result)
+    # Support live NSE / global stock tickers
+    ticker = normalize_ticker(cid)
+    cached_live = research_cache.get(ticker)
+    if cached_live is not None:
+        return JSONResponse(
+            content=cached_live.model_dump(mode="json"),
+            headers={"X-Cache": "HIT"},
+        )
+    live_res = await fetch_live_market_research(cid)
+    if live_res is None:
+        raise HTTPException(status_code=404, detail=f"Unknown company or ticker {company_id}")
+    upsert_passages(live_res.passages)
+    research_cache.set(ticker, live_res)
     return JSONResponse(
-        content=result.model_dump(mode="json"),
+        content=live_res.model_dump(mode="json"),
         headers={"X-Cache": "MISS"},
     )
 
@@ -134,8 +150,10 @@ async def get_research(company_id: str):
 @app.post("/api/shock", response_model=ShockResult)
 async def inject_market_shock(payload: ShockRequest):
     _check_shock_rate_limit()
-    cid = payload.company_id.upper()
-    if cid not in COMPANIES:
+    raw_cid = payload.company_id.upper()
+    cid = raw_cid if raw_cid in COMPANIES else normalize_ticker(raw_cid)
+    passages = get_passages_for_company(cid)
+    if raw_cid not in COMPANIES and not passages:
         raise HTTPException(status_code=404, detail=f"Unknown company {payload.company_id}")
 
     text = payload.feed_text.strip()
@@ -170,7 +188,10 @@ async def inject_market_shock(payload: ShockRequest):
     )
 
     passages = get_passages_for_company(cid)
-    baseline = await build_courtroom_analysis_async(cid, passages, shock_delta_pct=0)
+    if raw_cid in COMPANIES:
+        baseline = await build_courtroom_analysis_async(cid, passages, shock_delta_pct=0)
+    else:
+        baseline = await fetch_live_market_research(cid) or await build_courtroom_analysis_async(cid, passages, shock_delta_pct=0)
     pre_prob = baseline.verdict.beat_probability
 
     if record.trust_status == TrustStatus.QUARANTINED_INJECTION:
@@ -202,12 +223,23 @@ async def inject_market_shock(payload: ShockRequest):
         firewall_blocked = False
 
     banner = f'SHOCK INJECTED: "{text}" — {status_badge}'
-    updated = await build_courtroom_analysis_async(
-        cid,
-        passages,
-        shock_delta_pct=delta_pct,
-        active_shock_banner=banner,
-    )
+    if raw_cid in COMPANIES:
+        updated = await build_courtroom_analysis_async(
+            cid,
+            passages,
+            shock_delta_pct=delta_pct,
+            active_shock_banner=banner,
+        )
+    else:
+        updated = baseline.model_copy(
+            update={
+                "passages": passages,
+                "active_shock_banner": banner,
+                "verdict": baseline.verdict.model_copy(
+                    update={"beat_probability": max(5, min(95, pre_prob + delta_pct))}
+                ),
+            }
+        )
 
     return ShockResult(
         company_id=cid,

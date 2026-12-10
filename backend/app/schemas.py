@@ -127,7 +127,7 @@ class PortfolioState(BaseModel):
 
 
 class ShockRequest(BaseModel):
-    company_id: str = Field(default="A17", pattern=r"^[A-Za-z0-9_]{2,10}$")
+    company_id: str = Field(default="A17", pattern=r"^[A-Za-z0-9_.\-]{2,20}$")
     feed_text: str = Field(min_length=5, max_length=500)
 
 
