@@ -1,5 +1,5 @@
-import React from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import React, { useRef } from "react";
+import { ArrowDown, ArrowRight, ShieldCheck } from "lucide-react";
 import { VeriDeskShowcase } from "./VeriDeskShowcase";
 
 export type FolioTabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
@@ -20,6 +20,14 @@ const FOLIOS: { id: FolioTabId; code: string; title: string }[] = [
 ];
 
 export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
+  const showcaseRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToDemo = () => {
+    if (typeof showcaseRef.current?.scrollIntoView === "function") {
+      showcaseRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#1C1917] font-sans antialiased relative overflow-x-hidden">
       {/* Subtle Film Grain Overlay */}
@@ -82,15 +90,24 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
               </p>
             </div>
 
-            {/* Primary Deep Peacock Teal CTA + Broadsheet Strip */}
-            <div className="flex flex-wrap items-center gap-6">
+            {/* Primary Deep Peacock Teal CTA + Scroll to Live Demo */}
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() => onEnterDesk("crime-board")}
-                className="inline-flex items-center gap-4 px-8 py-4 bg-[#115E59] text-white border-2 border-[#1C1917] font-mono text-sm font-bold uppercase tracking-widest hover:bg-[#0F4C48] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-4 px-7 py-4 bg-[#115E59] text-white border-2 border-[#1C1917] font-mono text-sm font-bold uppercase tracking-widest hover:bg-[#0F4C48] transition-colors cursor-pointer"
               >
                 <span>ENTER RESEARCH DESK</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToDemo}
+                className="inline-flex items-center gap-2.5 px-5 py-4 bg-[#FFFFFF] text-[#1C1917] border-2 border-[#1C1917] font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#FAF6F0] hover:border-[#115E59] hover:text-[#115E59] transition-colors cursor-pointer"
+              >
+                <span>WATCH LIVE DEMO</span>
+                <ArrowDown className="w-4 h-4 animate-bounce" aria-hidden="true" />
               </button>
 
               <div className="flex flex-col font-mono text-xs text-[#1C1917]">
@@ -144,7 +161,9 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
         </main>
 
         {/* FORM-FIT STYLE INTERACTIVE FRAMER MOTION SHOWCASE */}
-        <VeriDeskShowcase onEnterDesk={() => onEnterDesk("crime-board")} />
+        <div ref={showcaseRef} className="scroll-mt-6">
+          <VeriDeskShowcase onEnterDesk={() => onEnterDesk("crime-board")} />
+        </div>
 
         {/* FULL-PAGE BROADSHEET INDEX (4 Editions) */}
         <nav
