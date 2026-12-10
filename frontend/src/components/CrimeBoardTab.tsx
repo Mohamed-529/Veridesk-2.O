@@ -17,6 +17,65 @@ const LANG_OPTIONS: { code: LangCode; label: string; bcp47: string }[] = [
   { code: "te", label: "తెలుగు", bcp47: "te-IN" },
 ];
 
+const JUDGE_I18N: Record<
+  LangCode,
+  {
+    heading: string;
+    listen: string;
+    stop: string;
+    beatIndex: string;
+    brier: string;
+    band: string;
+    disclaimer: string;
+  }
+> = {
+  en: {
+    heading: "JUDGE VERDICT",
+    listen: "Listen",
+    stop: "Stop",
+    beatIndex: "Beat Index",
+    brier: "BRIER",
+    band: "BAND",
+    disclaimer: "Educational research assessment only — not a guaranteed outcome or investment recommendation.",
+  },
+  ta: {
+    heading: "நீதிபதி தீர்ப்பு",
+    listen: "கேளுங்கள்",
+    stop: "நிறுத்து",
+    beatIndex: "வெற்றி குறியீடு",
+    brier: "பிரையர்",
+    band: "வரம்பு",
+    disclaimer: "கல்வி ஆராய்ச்சி மதிப்பீடு மட்டுமே — உத்தரவாதமான முதலீட்டு ஆலோசனை அல்ல.",
+  },
+  hi: {
+    heading: "न्यायाधीश का निर्णय",
+    listen: "सुनें",
+    stop: "रोकें",
+    beatIndex: "बीट इंडेक्स",
+    brier: "ब्रायर",
+    band: "बैंड",
+    disclaimer: "केवल शैक्षिक अनुसंधान मूल्यांकन — यह निवेश सलाह या गारंटीकृत परिणाम नहीं है।",
+  },
+  kn: {
+    heading: "ನ್ಯಾಯಾಧೀಶರ ತೀರ್ಪು",
+    listen: "ಕೇಳಿ",
+    stop: "ನಿಲ್ಲಿಸಿ",
+    beatIndex: "ಬೀಟ್ ಸೂಚ್ಯಂಕ",
+    brier: "ಬ್ರೈಯರ್",
+    band: "ಮಿತಿ",
+    disclaimer: "ಶೈಕ್ಷಣಿಕ ಸಂಶೋಧನಾ ಮೌಲ್ಯಮಾಪನ ಮಾತ್ರ — ಇದು ಹೂಡಿಕೆ ಸಲಹೆ ಅಥವಾ ಖಚಿತ ಫಲಿತಾಂಶವಲ್ಲ.",
+  },
+  te: {
+    heading: "న్యాయమూర్తి తీర్పు",
+    listen: "వినండి",
+    stop: "ఆపండి",
+    beatIndex: "బీట్ ఇండెక్స్",
+    brier: "బ్రయర్",
+    band: "పరిధి",
+    disclaimer: "విద్యాపరమైన పరిశోధన అంచనా మాత్రమే — ఇది పెట్టుబడి సలహా లేదా హామీ ఫలితం కాదు.",
+  },
+};
+
 function shortHash(h: string): string {
   return h.length > 16 ? `SHA-256: ${h.slice(0, 8)}…${h.slice(-4)}` : `SHA-256: ${h}`;
 }
@@ -28,8 +87,21 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
   const [selectedClaimLabel, setSelectedClaimLabel] = useState<string>("");
   const [glassboxPulse, setGlassboxPulse] = useState<boolean>(false);
   const glassboxRef = useRef<HTMLElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const pct = Math.max(0, Math.min(100, data.verdict.beat_probability));
+  const uiText = JUDGE_I18N[lang];
+
+  const stopSpeech = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  };
 
   const getLocalizedSummary = (code: LangCode): string => {
     if (code === "en") return data.verdict.summary_en;
@@ -55,14 +127,37 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
     window.setTimeout(() => setGlassboxPulse(false), 1400);
   };
 
-  const toggleVoiceReadout = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const toggleVoiceReadout = async () => {
     if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+      stopSpeech();
       return;
     }
     const text = getLocalizedSummary(lang);
+    stopSpeech();
+    setSpeaking(true);
+
+    // Primary: backend /api/tts MP3 stream (works across all OS/browsers for TA/HI/KN/TE/EN)
+    try {
+      const ttsUrl = `/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text.slice(0, 200))}`;
+      const audio = new Audio(ttsUrl);
+      audioRef.current = audio;
+      audio.onended = () => setSpeaking(false);
+      audio.onerror = () => {
+        // Fallback to browser Web Speech API
+        fallbackWebSpeech(text);
+      };
+      await audio.play();
+      return;
+    } catch {
+      fallbackWebSpeech(text);
+    }
+  };
+
+  const fallbackWebSpeech = (text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setSpeaking(false);
+      return;
+    }
     const meta = LANG_OPTIONS.find((l) => l.code === lang) || LANG_OPTIONS[0];
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = meta.bcp47;
@@ -76,10 +171,15 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
     }
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
-    setSpeaking(true);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
   };
+
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, []);
 
   useEffect(() => {
     if (data.bull.claims.length > 0) {
@@ -311,7 +411,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
         >
           <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1C1917] pb-3">
             <h2 id="verdict-heading" className="font-serif font-bold text-xl text-[#115E59] tracking-tight">
-              JUDGE VERDICT
+              {uiText.heading}
             </h2>
             <div className="flex items-center gap-2">
               <button
@@ -323,12 +423,12 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 {speaking ? (
                   <>
                     <Square className="w-3 h-3" aria-hidden="true" />
-                    <span>Stop</span>
+                    <span>{uiText.stop}</span>
                   </>
                 ) : (
                   <>
                     <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Listen</span>
+                    <span>{uiText.listen}</span>
                   </>
                 )}
               </button>
@@ -342,10 +442,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                     key={opt.code}
                     type="button"
                     onClick={() => {
-                      if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
-                        window.speechSynthesis.cancel();
-                        setSpeaking(false);
-                      }
+                      stopSpeech();
                       setLang(opt.code);
                     }}
                     className={`px-2 py-0.5 font-mono text-[11px] font-semibold cursor-pointer ${
@@ -374,16 +471,18 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 <span className="font-serif font-bold text-2xl text-[#1C1917] leading-none tabular-nums">
                   {pct}%
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#CA8A04]">±{data.verdict.confidence_band}% BAND</span>
+                <span className="font-mono text-[10px] font-bold text-[#CA8A04]">
+                  ±{data.verdict.confidence_band}% {uiText.band}
+                </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-1">
               <span className="font-serif font-bold text-lg text-[#115E59] leading-snug">
-                {pct}% ±{data.verdict.confidence_band}% Beat Index
+                {pct}% ±{data.verdict.confidence_band}% {uiText.beatIndex}
               </span>
               <span className="font-mono text-xs text-ink-muted">
-                BRIER: {data.verdict.brier_score.toFixed(3)} · {data.verdict.confidence_label}
+                {uiText.brier}: {data.verdict.brier_score.toFixed(3)} · {data.verdict.confidence_label}
               </span>
               <p className="text-xs text-[#1C1917] leading-relaxed mt-1">
                 {getLocalizedSummary(lang)}
@@ -392,7 +491,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
           </div>
 
           <footer className="pt-2 border-t border-[#1C1917] font-mono text-[11px] text-ink-muted">
-            {data.verdict.disclaimer}
+            {lang === "en" ? data.verdict.disclaimer : uiText.disclaimer}
           </footer>
         </section>
 

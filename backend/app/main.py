@@ -7,10 +7,10 @@ from pathlib import Path
 import time
 import uuid
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .agents import build_courtroom_analysis_async
@@ -21,7 +21,7 @@ from .database import get_passages_for_company, init_db, log_audit_event, upsert
 from .dataset import COMPANIES, get_initial_passages
 from .firewall import build_evidence_passage
 from .live_market import fetch_live_market_research, normalize_ticker
-from .llm_client import close_http_client
+from .llm_client import close_http_client, get_http_client
 from .schemas import ResearchResponse, ShockRequest, ShockResult, TrustStatus
 
 research_cache: TTLCache[ResearchResponse] = TTLCache(
@@ -71,6 +71,7 @@ async def security_and_timing_middleware(request: Request, call_next):
         response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
+        "media-src 'self' blob:; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https://lh3.googleusercontent.com;"
@@ -254,6 +255,32 @@ async def inject_market_shock(payload: ShockRequest):
         evidence_record=record,
         updated_research=updated,
     )
+
+
+@app.get("/api/tts")
+async def synthesize_speech(
+    lang: str = Query("en", pattern="^(en|ta|hi|kn|te)$"),
+    text: str = Query(..., min_length=1, max_length=400),
+):
+    """Proxies localized TTS audio (MP3) so Indian languages speak reliably across all browsers."""
+    import urllib.parse
+
+    q = urllib.parse.quote(text.strip()[:200])
+    tts_url = (
+        f"https://translate.googleapis.com/translate_tts"
+        f"?ie=UTF-8&client=gtx&tl={lang}&q={q}"
+    )
+    try:
+        client = get_http_client()
+        resp = await client.get(
+            tts_url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+        )
+        resp.raise_for_status()
+        return Response(content=resp.content, media_type="audio/mpeg")
+    except Exception as exc:
+        logger.warning("TTS proxy failed for lang=%s: %s", lang, exc)
+        raise HTTPException(status_code=502, detail="TTS service unavailable")
 
 
 DIST_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
