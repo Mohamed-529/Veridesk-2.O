@@ -35,19 +35,21 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
 
       <div className="relative z-10 min-h-screen flex flex-col justify-between p-6 lg:p-10 gap-8 max-w-[1440px] mx-auto animate-panel">
         {/* GRAND EDITORIAL MASTHEAD */}
-        <header className="border-y-2 border-[#1C1917] py-3 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest text-[#1C1917]">
-            <span className="font-bold">VOL. II · NO. 04</span>
-            <span>DECEMBER 2026</span>
-          </div>
-
-          <div className="flex items-center gap-2.5 font-serif font-bold text-2xl tracking-tight text-[#115E59]">
+        <header className="border-y-2 border-[#1C1917] py-2.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <img
               src="/images/veridesk-owl.jpg"
               alt="VeriDesk AI Logo"
-              className="w-8 h-8 rounded-full border border-[#1C1917] object-cover"
+              className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
             />
-            <span>VERIDESK AI</span>
+            <div className="flex flex-col">
+              <span className="font-serif font-bold text-3xl tracking-tight text-[#115E59] leading-none">
+                VERIDESK AI
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted mt-1">
+                Zero-Trust Research Desk
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">

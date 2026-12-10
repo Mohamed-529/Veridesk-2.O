@@ -124,7 +124,7 @@ export default function App() {
             <img
               src="/images/veridesk-owl.jpg"
               alt="VeriDesk AI Logo"
-              className="w-9 h-9 rounded-full border-2 border-[#1C1917] object-cover shrink-0"
+              className="w-12 h-12 object-contain mix-blend-multiply shrink-0"
             />
             <div className="flex flex-col">
               <span className="font-serif font-bold text-xl tracking-tight text-[#115E59] leading-none">
