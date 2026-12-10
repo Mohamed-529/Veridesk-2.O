@@ -109,6 +109,11 @@ npm run build
 
 ---
 
+## Data Sources & Attribution
+- **Live Indian Market Data (NSE):** Yahoo Finance public chart API (`query1.finance.yahoo.com/v8/finance/chart/{TICKER}.NS`) for real-time NSE equity prices, 1-month daily OHLCV history, volume surge ratios, and 52-week range telemetry.
+- **Live Financial News Feed:** Google News India RSS (`news.google.com/rss/search`) for real-time Indian equity headlines, each screened and SHA-256 hashed by the Zero-Trust Security Firewall.
+- **Offline Deterministic Test Corpus:** `backend/data/market_dataset.json` (`A17`, `B04`, `G12`) for reproducible offline testing and adversarial shock unit tests.
+
 ## AI Coding Assistant Disclosure
 - **AI Assistants Used:** Google Antigravity / Gemini coding assistant was used for scaffolding and optimizing the FastAPI backend, React + TypeScript + Tailwind CSS frontend, and automated test suite.
 
