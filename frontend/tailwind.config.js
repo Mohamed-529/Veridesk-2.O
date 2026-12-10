@@ -5,6 +5,7 @@ export default {
     extend: {
       colors: {
         sage: "#A5A79B",
+        "sage-dark": "#8E9084",
         cream: "#E8D2B5",
         "cream-muted": "#DEC4A3",
         ink: "#1C1917",
@@ -13,7 +14,7 @@ export default {
         "burgundy-hover": "#420605",
       },
       fontFamily: {
-        serif: ['"Newsreader"', "Georgia", "serif"],
+        serif: ['"Instrument Serif"', '"Newsreader"', "Georgia", "serif"],
         sans: ['"Inter"', "sans-serif"],
         mono: ['"JetBrains Mono"', "monospace"],
       },

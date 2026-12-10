@@ -158,8 +158,13 @@ describe("VeriDesk AI 2.0 Frontend UI & Accessibility", () => {
     );
   });
 
-  it("renders Crime Board, switches to Tamil, and updates Citation Glassbox", async () => {
+  it("renders LandingHome and transitions into Crime Board on CTA click", async () => {
     render(<App />);
+
+    // Landing cover renders first
+    const cta = await screen.findByRole("button", { name: /ENTER RESEARCH DESK/i });
+    expect(cta).toBeInTheDocument();
+    fireEvent.click(cta);
 
     expect(await screen.findByText("BULL AGENT")).toBeInTheDocument();
     expect(screen.getByRole("tablist")).toBeInTheDocument();
@@ -180,6 +185,7 @@ describe("VeriDesk AI 2.0 Frontend UI & Accessibility", () => {
 
   it("navigates across all 4 lazy-loaded tabs cleanly", async () => {
     render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /ENTER RESEARCH DESK/i }));
     await screen.findByText("BULL AGENT");
 
     fireEvent.click(screen.getByRole("tab", { name: "02. Risk & Portfolio Lab" }));

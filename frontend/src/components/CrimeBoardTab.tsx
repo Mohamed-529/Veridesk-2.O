@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Square, Volume2 } from "lucide-react";
 import { EvidencePassage, ResearchResponse } from "../types";
 
 interface Props {
@@ -255,9 +256,19 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 type="button"
                 onClick={toggleVoiceReadout}
                 aria-label={speaking ? "Stop voice summary" : "Listen to voice summary"}
-                className="px-2.5 py-0.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-xs font-semibold transition-colors cursor-pointer"
               >
-                {speaking ? "⏹ Stop" : "🔊 Listen"}
+                {speaking ? (
+                  <>
+                    <Square className="w-3 h-3" aria-hidden="true" />
+                    <span>Stop</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Listen</span>
+                  </>
+                )}
               </button>
               <div
                 className="inline-flex border border-ink bg-cream-muted p-0.5"

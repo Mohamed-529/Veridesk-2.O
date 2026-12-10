@@ -1,5 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { fetchResearch, submitMarketShock } from "./api";
+import { FolioTabId, LandingHome } from "./components/LandingHome";
 import { ResearchResponse, ShockResult } from "./types";
 
 const CrimeBoardTab = lazy(() =>
@@ -18,6 +20,7 @@ const ForecastLabTab = lazy(() =>
 type TabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
 
 export default function App() {
+  const [showCover, setShowCover] = useState<boolean>(true);
   const [companyId, setCompanyId] = useState<string>("A17");
   const [activeTab, setActiveTab] = useState<TabId>("crime-board");
   const [data, setData] = useState<ResearchResponse | null>(null);
@@ -93,6 +96,17 @@ export default function App() {
 
   const bannerStyle = getShockBannerStyle();
 
+  if (showCover) {
+    return (
+      <LandingHome
+        onEnterDesk={(initialTab?: FolioTabId) => {
+          if (initialTab) setActiveTab(initialTab);
+          setShowCover(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto relative">
       <a
@@ -104,6 +118,15 @@ export default function App() {
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowCover(true)}
+            aria-label="Back to Editorial Cover"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Cover</span>
+          </button>
           <div className="flex flex-col">
             <span className="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">
               VERIDESK AI 2.0
@@ -112,13 +135,13 @@ export default function App() {
               Evidence Before Conviction
             </span>
           </div>
-          <div className="border border-ink bg-cream-muted px-3 py-1.5 flex items-center gap-2">
+          <div className="border-2 border-[#1C1917] bg-[#FAF6F0] px-3 py-1.5 flex items-center gap-2 focus-within:border-[#590907]">
             <span className="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
             <select
               aria-label="Company Selector"
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="bg-transparent border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0"
+              className="bg-[#FAF6F0] border-0 p-0 pr-5 font-mono text-xs font-bold text-ink focus:ring-0 cursor-pointer"
             >
               <option value="A17">Company A17</option>
               <option value="B04">Company B04</option>
@@ -145,18 +168,19 @@ export default function App() {
             type="text"
             value={topShockInput}
             onChange={(e) => setTopShockInput(e.target.value)}
-            className="flex-1 min-w-0 bg-cream-muted border border-ink px-3 py-1.5 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-burgundy focus:border-burgundy"
+            className="flex-1 min-w-0 bg-[#FAF6F0] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-ink focus:outline-none focus:border-[#590907] focus-visible:ring-2 focus-visible:ring-[#590907]"
           />
           <button
             type="submit"
             disabled={isSubmittingShock}
-            className="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50"
+            className="px-4 py-1.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {isSubmittingShock ? "Running..." : "Inject & Re-run"}
           </button>
         </form>
 
-        <div className="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0">
+        <div className="px-3 py-1.5 border-2 border-ink bg-cream-muted shrink-0 inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-burgundy" aria-hidden="true" />
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
             ZERO-TRUST FIREWALL: ACTIVE
           </span>

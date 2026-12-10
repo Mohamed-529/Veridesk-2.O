@@ -95,12 +95,12 @@ export const ShockAuditTab: React.FC<Props> = ({
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            className="flex-1 bg-cream-muted border border-ink px-4 py-2.5 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-burgundy"
+            className="flex-1 bg-[#FAF6F0] border-2 border-[#1C1917] px-4 py-2.5 font-mono text-xs text-ink focus:outline-none focus:border-[#590907] focus-visible:ring-2 focus-visible:ring-[#590907]"
           />
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50"
+            className="px-5 py-2.5 bg-burgundy text-cream font-sans font-semibold text-xs uppercase tracking-wider border border-ink hover:bg-burgundy-hover transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? "Running Firewall..." : "Execute Live Shock"}
           </button>
