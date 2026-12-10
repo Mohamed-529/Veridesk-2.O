@@ -7,11 +7,9 @@ interface LandingHomeProps {
   onEnterDesk: (initialTab?: FolioTabId) => void;
 }
 
-const COLONNADE_IMG =
-  "https://lh3.googleusercontent.com/aida/ALJJyrC6g9zjEhQAK6Jv3x47ZsOSh645W8xYYOFSlj8TtZ61uMZHWbWMK1BSy6yXVcu48lmQbIlIcoeab22vzeAvUB5niRVoXO6PV0nC7MMx4qw4pUcMg9H5dXYDl3iyqq30DEytiGGScdhoaq5t572v82WS3-vxn_TCVfRgNw0o9vhV6-quSUdSrv3bfxnRRNCo-NKc7a0yT_D84_0Z7QQow1aroIt52khM1XbljzAHbzQ5SMqJYm_dm2j8jhPDDHVV";
+const COLONNADE_IMG = "/images/colonnade.jpg";
 
-const SCULPTURE_IMG =
-  "https://lh3.googleusercontent.com/aida/ALJJyrBBR5cbURswkCUMBWykcO4KYBip_QjcpoV_zMkgT6_fu6__8BbSBUGIggztAx7ssM-7-RiJyWCrNSSjDaQi68z7dg05wWRz0hzf7dYzkkhKAaRyujCMlaBpjeLrC3PauI5kiApt_EeOdH_yOefyBryY6qnM1XyXb6Dksb6wNxZ6sxrhADRDqXERUwl3YeNyigx5sR9VOYy273L3WxNDIc8k3Yja-P4hnvWgPzjBDZSxR7oeWllNTWlU6KTCg-Qr";
+const SCULPTURE_IMG = "/images/sculpture.jpg";
 
 const FOLIOS: { id: FolioTabId; code: string; title: string }[] = [
   { id: "crime-board", code: "FOLIO 01", title: "Courtroom Debate" },
@@ -23,6 +21,9 @@ const FOLIOS: { id: FolioTabId; code: string; title: string }[] = [
 export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
   return (
     <div className="min-h-screen bg-sage text-ink font-sans antialiased relative overflow-x-hidden">
+      {/* Subtle Film Grain Overlay */}
+      <div className="film-grain pointer-events-none fixed inset-0 z-50" />
+
       {/* Oversized Typographic Watermark */}
       <div
         aria-hidden="true"

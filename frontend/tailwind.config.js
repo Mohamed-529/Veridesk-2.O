@@ -14,7 +14,7 @@ export default {
         "burgundy-hover": "#420605",
       },
       fontFamily: {
-        serif: ['"Instrument Serif"', '"Newsreader"', "Georgia", "serif"],
+        serif: ['"Newsreader"', '"Instrument Serif"', "Georgia", "serif"],
         sans: ['"Inter"', "sans-serif"],
         mono: ['"JetBrains Mono"', "monospace"],
       },

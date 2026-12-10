@@ -108,7 +108,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-sage text-ink p-4 md:p-6 gap-4 max-w-[1440px] mx-auto relative">
+    <div className="min-h-screen flex flex-col bg-sage text-ink p-6 gap-4 max-w-[1440px] mx-auto">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 bg-burgundy text-cream px-3 py-1.5 font-mono text-xs border border-ink"
@@ -118,15 +118,6 @@ export default function App() {
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-cream border border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowCover(true)}
-            aria-label="Back to Editorial Cover"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-ink bg-cream-muted hover:bg-burgundy hover:text-cream font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Cover</span>
-          </button>
           <div className="flex flex-col">
             <span className="font-serif font-bold text-xl tracking-tight text-burgundy leading-none">
               VERIDESK AI 2.0
@@ -155,7 +146,7 @@ export default function App() {
             e.preventDefault();
             handleShockSubmit(topShockInput);
           }}
-          className="flex-1 min-w-[260px] flex flex-wrap sm:flex-nowrap items-center gap-2.5"
+          className="flex-1 min-w-0 flex items-center gap-2.5"
         >
           <label
             htmlFor="shock-input"
@@ -191,29 +182,40 @@ export default function App() {
       <nav
         aria-label="Module Navigation"
         role="tablist"
-        className="flex flex-wrap items-center gap-2 border-b-2 border-ink pb-2"
+        className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-2"
       >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              id={`tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls={`panel-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                active
-                  ? "bg-burgundy text-cream font-bold"
-                  : "bg-cream text-ink hover:bg-cream-muted font-semibold"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+        <div className="flex flex-wrap items-center gap-2">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`panel-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2 border border-ink font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                  active
+                    ? "bg-burgundy text-cream font-bold"
+                    : "bg-cream text-ink hover:bg-cream-muted font-semibold"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCover(true)}
+          aria-label="Back to Editorial Cover"
+          className="inline-flex items-center gap-1.5 px-3 py-2 border border-ink bg-cream hover:bg-cream-muted font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Cover</span>
+        </button>
       </nav>
 
       {/* ACTIVE SHOCK BANNER */}
