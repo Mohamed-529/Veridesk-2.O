@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { fetchResearch, submitMarketShock } from "./api";
 import { FolioTabId, LandingHome } from "./components/LandingHome";
+import { ResearchDeskSkeleton } from "./components/ResearchDeskSkeleton";
 import { ResearchResponse, ShockResult } from "./types";
 
 const CrimeBoardTab = lazy(() =>
@@ -277,10 +278,8 @@ export default function App() {
 
       {/* MAIN CONTENT */}
       <div id="main-content" tabIndex={-1}>
-        {loading && !data ? (
-          <div className="bg-cream border border-ink p-8 font-mono text-sm text-ink" role="status">
-            Loading Zero-Trust Epistemic Courtroom for Company {companyId}...
-          </div>
+        {loading ? (
+          <ResearchDeskSkeleton companyId={companyId} />
         ) : error ? (
           <div
             role="alert"
@@ -290,13 +289,7 @@ export default function App() {
             Error: {error}
           </div>
         ) : data ? (
-          <Suspense
-            fallback={
-              <div className="bg-cream border border-ink p-8 font-mono text-xs text-ink">
-                Loading module...
-              </div>
-            }
-          >
+          <Suspense fallback={<ResearchDeskSkeleton />}>
             <div
               key={activeTab}
               id={`panel-${activeTab}`}
