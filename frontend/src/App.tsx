@@ -186,7 +186,7 @@ export default function App() {
             e.preventDefault();
             handleShockSubmit(topShockInput);
           }}
-          className="flex-1 min-w-0 flex items-center gap-2.5"
+          className="flex-1 min-w-[380px] flex items-center gap-2.5"
         >
           <label
             htmlFor="shock-input"
@@ -199,7 +199,7 @@ export default function App() {
             type="text"
             value={topShockInput}
             onChange={(e) => setTopShockInput(e.target.value)}
-            className="flex-1 min-w-0 bg-[#FFFFFF] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-[#1C1917] focus:outline-none focus:border-[#115E59] focus-visible:ring-2 focus-visible:ring-[#115E59]"
+            className="flex-1 min-w-[120px] bg-[#FFFFFF] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-[#1C1917] focus:outline-none focus:border-[#115E59] focus-visible:ring-2 focus-visible:ring-[#115E59]"
           />
           <button
             type="submit"

@@ -12,6 +12,7 @@ class Settings:
     version: str = "2.0.0"
     groq_api_url: str = "https://api.groq.com/openai/v1/chat/completions"
     groq_model: str = os.getenv("VERIDESK_GROQ_MODEL", "llama-3.3-70b-versatile")
+    gemini_model: str = os.getenv("VERIDESK_GEMINI_MODEL", "gemini-2.5-flash")
     cache_ttl_seconds: int = int(os.getenv("VERIDESK_CACHE_TTL", "60"))
     cache_max_entries: int = int(os.getenv("VERIDESK_CACHE_MAX", "128"))
     shock_rate_limit_per_min: int = int(os.getenv("VERIDESK_SHOCK_RPM", "30"))

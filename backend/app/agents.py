@@ -5,7 +5,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .dataset import COMPANIES
 from .forecast_engine import run_forecast_engine
-from .llm_client import call_groq_json, format_evidence_context
+from .llm_client import call_llm_json, format_evidence_context
 from .risk_engine import run_risk_engine
 from .schemas import (
     AgentCase,
@@ -121,7 +121,7 @@ async def _run_llm_analyst_round(
         "Respond ONLY in JSON with keys: score (int 0-100), rebuttal_summary (str)."
     )
     user_prompt = f"Analyze Company {company_id} using ONLY these verified passages:\n{evidence_ctx}"
-    return await call_groq_json(system_prompt, user_prompt)
+    return await call_llm_json(system_prompt, user_prompt)
 
 
 async def _run_llm_rebuttal_and_judge(
@@ -139,7 +139,7 @@ async def _run_llm_rebuttal_and_judge(
         f"Company {company_id} Debate:\n"
         f"Bull: {bull_summary}\nBear: {bear_summary}\nSkeptic: {skeptic_note}"
     )
-    return await call_groq_json(system_prompt, user_prompt)
+    return await call_llm_json(system_prompt, user_prompt)
 
 
 def _compute_signal_ratio(passages: List[EvidencePassage]) -> Tuple[int, int]:

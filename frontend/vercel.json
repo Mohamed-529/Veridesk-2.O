@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://veridesk-2-o.onrender.com/api/:path*"
+    }
+  ]
+}

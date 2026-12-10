@@ -67,6 +67,60 @@ async def call_groq_json(
         return None
 
 
+async def call_gemini_json(
+    system_prompt: str,
+    user_prompt: str,
+    temperature: float = 0.2,
+) -> Optional[Dict[str, Any]]:
+    """
+    Calls Google Gemini generateContent API in JSON mode using the shared connection pool.
+    Returns None when GEMINI_API_KEY is unset or on transient errors.
+    """
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.gemini_model}:generateContent"
+    )
+    headers = {
+        "x-goog-api-key": api_key,
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {
+            "temperature": temperature,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    try:
+        client = get_http_client()
+        resp = await client.post(url, headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+        content = data["candidates"][0]["content"]["parts"][0]["text"]
+        return json.loads(content)
+    except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError, TypeError) as exc:
+        logger.warning("Gemini call fell back: %s", exc)
+        return None
+
+
+async def call_llm_json(
+    system_prompt: str,
+    user_prompt: str,
+    temperature: float = 0.2,
+) -> Optional[Dict[str, Any]]:
+    """Tries Gemini (if GEMINI_API_KEY is set), then Groq (if GROQ_API_KEY is set), else None."""
+    gemini_result = await call_gemini_json(system_prompt, user_prompt, temperature=temperature)
+    if gemini_result is not None:
+        return gemini_result
+    return await call_groq_json(system_prompt, user_prompt, temperature=temperature)
+
+
 def format_evidence_context(passages: List[Dict[str, str]]) -> str:
     """Formats verified evidence passages strictly as delimited untrusted data."""
     return "\n".join(
