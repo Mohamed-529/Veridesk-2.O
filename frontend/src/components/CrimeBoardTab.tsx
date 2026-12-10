@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Square, Volume2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { ShieldCheck, Square, Volume2 } from "lucide-react";
 import { EvidencePassage, ResearchResponse } from "../types";
 
 interface Props {
@@ -256,6 +257,26 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                   </button>
                 </li>
               ))}
+
+              {data.skeptic.flagged_claims.length === 0 && data.skeptic.quarantined_items.length === 0 && (
+                <li className="border-2 border-[#115E59] bg-[#FAF6F0] p-5 flex flex-col items-center justify-center text-center gap-3 min-h-[210px]">
+                  <motion.div
+                    animate={{ scale: [1, 1.08, 1] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                    className="w-14 h-14 rounded-full bg-[#115E59] text-white border-2 border-[#1C1917] flex items-center justify-center shadow-[3px_3px_0px_#1C1917]"
+                  >
+                    <ShieldCheck className="w-7 h-7" aria-hidden="true" />
+                  </motion.div>
+                  <div className="space-y-1">
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#115E59]">
+                      ALL FEEDS VERIFIED • ZERO THREATS
+                    </div>
+                    <p className="text-xs text-[#1C1917] leading-relaxed max-w-[240px]">
+                      100% of screened market &amp; news passages passed Zero-Trust &amp; SHA-256 verification.
+                    </p>
+                  </div>
+                </li>
+              )}
 
               {data.skeptic.quarantined_items.slice(0, 2).map((q) => (
                 <li key={q.passage_id} className="border-2 border-[#1C1917] bg-[#701A75] text-[#FAF6F0] p-3.5 flex flex-col gap-2">

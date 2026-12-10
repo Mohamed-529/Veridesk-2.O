@@ -244,7 +244,7 @@ export const ShockAuditTab: React.FC<Props> = ({
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1C1917] pb-3">
           <div className="flex flex-col gap-0.5">
             <h2 id="log-heading" className="font-serif font-bold text-xl text-[#115E59] tracking-tight">
-              3D FORENSIC EVIDENCE VAULT
+              FORENSIC EVIDENCE VAULT
             </h2>
             <span className="font-mono text-[11px] text-ink-muted">
               Click any forensic card to open the X-Ray Inspector &amp; verify its full SHA-256 hash.
