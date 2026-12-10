@@ -22,8 +22,7 @@ type TabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
 export default function App() {
   const [showCover, setShowCover] = useState<boolean>(true);
   const [companyId, setCompanyId] = useState<string>("A17");
-  const [customTicker, setCustomTicker] = useState<string>("");
-  const [showCustomTicker, setShowCustomTicker] = useState<boolean>(false);
+  const [entityDraft, setEntityDraft] = useState<string>("A17");
   const [activeTab, setActiveTab] = useState<TabId>("crime-board");
   const [data, setData] = useState<ResearchResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -135,58 +134,50 @@ export default function App() {
               </span>
             </div>
           </div>
-          <div className="border-2 border-[#1C1917] bg-[#FFFFFF] px-3 py-1.5 flex items-center gap-2 focus-within:border-[#115E59]">
-            <span className="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>
-            <select
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (entityDraft.trim()) {
+                setCompanyId(entityDraft.trim());
+              }
+            }}
+            className="border-2 border-[#1C1917] bg-[#FFFFFF] px-2.5 py-1 flex items-center gap-1.5 focus-within:border-[#115E59]"
+          >
+            <label htmlFor="entity-input" className="font-mono text-[11px] uppercase text-ink-muted shrink-0">
+              Entity:
+            </label>
+            <input
+              id="entity-input"
+              list="entity-suggestions"
               aria-label="Company Selector"
-              value={showCustomTicker ? "__CUSTOM__" : companyId}
+              placeholder="Any company or ticker..."
+              value={entityDraft}
               onChange={(e) => {
-                if (e.target.value === "__CUSTOM__") {
-                  setShowCustomTicker(true);
-                } else {
-                  setShowCustomTicker(false);
-                  setCompanyId(e.target.value);
+                const val = e.target.value;
+                setEntityDraft(val);
+                if (["A17", "B04", "G12", "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "SBIN.NS"].includes(val)) {
+                  setCompanyId(val);
                 }
               }}
-              className="bg-[#FFFFFF] border-0 p-0 pr-5 font-mono text-xs font-bold text-[#1C1917] focus:ring-0 cursor-pointer"
+              className="w-40 bg-[#FFFFFF] border-0 p-0 font-mono text-xs font-bold text-[#1C1917] focus:outline-none focus:ring-0"
+            />
+            <datalist id="entity-suggestions">
+              <option value="A17">Company A17 (Offline)</option>
+              <option value="B04">Company B04 (Offline)</option>
+              <option value="G12">Company G12 (Offline)</option>
+              <option value="RELIANCE.NS">Reliance Industries (Live NSE)</option>
+              <option value="TCS.NS">Tata Consultancy Services (Live NSE)</option>
+              <option value="HDFCBANK.NS">HDFC Bank (Live NSE)</option>
+              <option value="INFY.NS">Infosys (Live NSE)</option>
+              <option value="SBIN.NS">State Bank of India (Live NSE)</option>
+            </datalist>
+            <button
+              type="submit"
+              className="px-2 py-0.5 bg-[#115E59] hover:bg-[#0F4C48] text-white font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0"
             >
-              <option value="A17">Company A17</option>
-              <option value="B04">Company B04</option>
-              <option value="G12">Company G12</option>
-              <option value="RELIANCE.NS">RELIANCE.NS (Live)</option>
-              <option value="TCS.NS">TCS.NS (Live)</option>
-              <option value="HDFCBANK.NS">HDFCBANK.NS (Live)</option>
-              <option value="INFY.NS">INFY.NS (Live)</option>
-              <option value="SBIN.NS">SBIN.NS (Live)</option>
-              <option value="__CUSTOM__">Custom Ticker...</option>
-            </select>
-            {showCustomTicker && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (customTicker.trim()) {
-                    setCompanyId(customTicker.trim().toUpperCase());
-                  }
-                }}
-                className="flex items-center gap-1"
-              >
-                <input
-                  type="text"
-                  aria-label="Custom NSE Ticker"
-                  placeholder="e.g. ITC.NS"
-                  value={customTicker}
-                  onChange={(e) => setCustomTicker(e.target.value)}
-                  className="w-24 bg-[#FFFFFF] border-2 border-[#1C1917] focus:border-[#115E59] px-1.5 py-0.5 font-mono text-xs text-[#1C1917] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="px-2 py-0.5 bg-[#115E59] hover:bg-[#0F4C48] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
-                >
-                  Go
-                </button>
-              </form>
-            )}
-          </div>
+              Go
+            </button>
+          </form>
         </div>
 
         <form

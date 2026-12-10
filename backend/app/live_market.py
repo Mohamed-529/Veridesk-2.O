@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import re
 from typing import List, Optional
+from urllib.parse import quote_plus
 import xml.etree.ElementTree as ET
 import numpy as np
 
@@ -35,6 +36,35 @@ def normalize_ticker(raw: str) -> str:
         # Default Indian retail stocks to NSE (.NS)
         return f"{clean}.NS"
     return clean
+
+
+async def _resolve_company_to_ticker(raw_query: str) -> str:
+    """Resolves a free-form company name (e.g. 'Tata Motors', 'Infosys') to an NSE/global ticker."""
+    clean_direct = normalize_ticker(raw_query)
+    # If already looks like an explicit ticker with suffix (.NS, .BO) or short symbol, try search if spaces exist
+    if " " not in raw_query.strip() and "." in raw_query:
+        return clean_direct
+
+    url = f"https://query1.finance.yahoo.com/v1/finance/search?q={quote_plus(raw_query.strip())}&quotesCount=6&newsCount=0"
+    try:
+        client = get_http_client()
+        resp = await client.get(url, headers={"User-Agent": USER_AGENT})
+        if resp.status_code == 200:
+            quotes = resp.json().get("quotes", [])
+            # Prefer NSE (.NS) equity matches first
+            for q in quotes:
+                sym = q.get("symbol", "")
+                if sym.endswith(".NS") and q.get("quoteType") == "EQUITY":
+                    return sym
+            # Otherwise BSE (.BO) or top equity
+            for q in quotes:
+                sym = q.get("symbol", "")
+                if q.get("quoteType") == "EQUITY" and sym:
+                    return sym
+    except Exception as exc:
+        logger.warning("Ticker search failed for %s: %s", raw_query, exc)
+
+    return clean_direct
 
 
 async def _fetch_yahoo_chart(ticker: str) -> Optional[dict]:
@@ -81,7 +111,7 @@ async def fetch_live_market_research(raw_symbol: str) -> Optional[ResearchRespon
     filters every headline through the Zero-Trust Firewall, and runs the
     quantitative forecast & deterministic risk engine.
     """
-    ticker = normalize_ticker(raw_symbol)
+    ticker = await _resolve_company_to_ticker(raw_symbol)
     if not ticker:
         return None
 
