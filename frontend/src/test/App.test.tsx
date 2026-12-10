@@ -162,7 +162,7 @@ describe("VeriDesk AI 2.0 Frontend UI & Accessibility", () => {
     render(<App />);
 
     // Landing cover + Framer Motion showcase render first
-    expect(await screen.findByText("Live Courtroom Simulation")).toBeInTheDocument();
+    expect(await screen.findByText("Case #VD-A17 · Research Audit")).toBeInTheDocument();
     const tryBtn = screen.getByRole("button", { name: /Try it yourself/i });
     fireEvent.click(tryBtn);
     expect(screen.getByRole("button", { name: /Resume Auto-Demo/i })).toBeInTheDocument();

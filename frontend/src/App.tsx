@@ -120,13 +120,20 @@ export default function App() {
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-[#FFFFFF] border-2 border-[#1C1917] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 shrink-0">
-          <div className="flex flex-col">
-            <span className="font-serif font-bold text-xl tracking-tight text-[#115E59] leading-none">
-              VERIDESK AI 2.0
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">
-              Evidence Before Conviction
-            </span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/images/veridesk-owl.jpg"
+              alt="VeriDesk AI Logo"
+              className="w-9 h-9 rounded-full border-2 border-[#1C1917] object-cover shrink-0"
+            />
+            <div className="flex flex-col">
+              <span className="font-serif font-bold text-xl tracking-tight text-[#115E59] leading-none">
+                VERIDESK AI 2.0
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted mt-1">
+                Evidence Before Conviction
+              </span>
+            </div>
           </div>
           <div className="border-2 border-[#1C1917] bg-[#FFFFFF] px-3 py-1.5 flex items-center gap-2 focus-within:border-[#115E59]">
             <span className="font-mono text-[11px] uppercase text-ink-muted">Entity:</span>

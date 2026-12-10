@@ -41,8 +41,13 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
             <span>DECEMBER 2026</span>
           </div>
 
-          <div className="font-serif font-bold text-2xl tracking-tight text-[#115E59]">
-            VERIDESK AI
+          <div className="flex items-center gap-2.5 font-serif font-bold text-2xl tracking-tight text-[#115E59]">
+            <img
+              src="/images/veridesk-owl.jpg"
+              alt="VeriDesk AI Logo"
+              className="w-8 h-8 rounded-full border border-[#1C1917] object-cover"
+            />
+            <span>VERIDESK AI</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -137,7 +142,7 @@ export const LandingHome: React.FC<LandingHomeProps> = ({ onEnterDesk }) => {
         </main>
 
         {/* FORM-FIT STYLE INTERACTIVE FRAMER MOTION SHOWCASE */}
-        <VeriDeskShowcase />
+        <VeriDeskShowcase onEnterDesk={() => onEnterDesk("crime-board")} />
 
         {/* FULL-PAGE BROADSHEET INDEX (4 Editions) */}
         <nav
