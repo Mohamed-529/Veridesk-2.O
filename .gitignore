@@ -15,4 +15,8 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 .vscode/
+.agent/
+.coverage
+backend/.coverage
+video/node_modules/
 stitch_veridesk_research_command_center/
