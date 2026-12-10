@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
 import { EvidencePassage, ResearchResponse } from "../types";
 
@@ -6,15 +6,53 @@ interface Props {
   data: ResearchResponse;
 }
 
+type LangCode = "en" | "ta" | "hi" | "kn" | "te";
+
+const LANG_OPTIONS: { code: LangCode; label: string; bcp47: string }[] = [
+  { code: "en", label: "English", bcp47: "en-IN" },
+  { code: "ta", label: "தமிழ்", bcp47: "ta-IN" },
+  { code: "hi", label: "हिन्दी", bcp47: "hi-IN" },
+  { code: "kn", label: "ಕನ್ನಡ", bcp47: "kn-IN" },
+  { code: "te", label: "తెలుగు", bcp47: "te-IN" },
+];
+
 function shortHash(h: string): string {
   return h.length > 16 ? `SHA-256: ${h.slice(0, 8)}…${h.slice(-4)}` : `SHA-256: ${h}`;
 }
 
 export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
-  const [lang, setLang] = useState<"en" | "ta">("en");
+  const [lang, setLang] = useState<LangCode>("en");
   const [speaking, setSpeaking] = useState<boolean>(false);
   const [selectedPassageId, setSelectedPassageId] = useState<string>("");
   const [selectedClaimLabel, setSelectedClaimLabel] = useState<string>("");
+  const [glassboxPulse, setGlassboxPulse] = useState<boolean>(false);
+  const glassboxRef = useRef<HTMLElement | null>(null);
+
+  const pct = Math.max(0, Math.min(100, data.verdict.beat_probability));
+
+  const getLocalizedSummary = (code: LangCode): string => {
+    if (code === "en") return data.verdict.summary_en;
+    if (code === "ta") return data.verdict.summary_ta;
+    const band = data.verdict.confidence_band;
+    const brier = data.verdict.brier_score.toFixed(3);
+    if (code === "hi") {
+      return `${data.company_name} के लिए सत्यापित फाइलिंग और ज़ीरो-ट्रस्ट जांच के आधार पर 4-सप्ताह का बीट इंडेक्स ${pct}% (±${band}%) है। ब्रायर स्कोर ${brier} है और असत्यापित अफवाहें अलग कर दी गई हैं।`;
+    }
+    if (code === "kn") {
+      return `${data.company_name} ಸಂಸ್ಥೆಯ ಪರಿಶೀಲಿಸಿದ ದಾಖಲೆಗಳು ಮತ್ತು ಜೀರೋ-ಟ್ರಸ್ಟ್ ತಪಾಸಣೆಯ ಆಧಾರದ ಮೇಲೆ 4-ವಾರದ ಬೀಟ್ ಸೂಚ್ಯಂಕ ${pct}% (±${band}%) ಆಗಿದೆ. ಬ್ರೈಯರ್ ಸ್ಕೋರ್ ${brier} ಮತ್ತು ದೃಢೀಕರಿಸದ ವದಂತಿಗಳನ್ನು ತಡೆಹಿಡಿಯಲಾಗಿದೆ.`;
+    }
+    return `${data.company_name} కోసం ధృవీకరించిన ఫైలింగ్‌లు మరియు జీరో-ట్రస్ట్ తనిఖీ ఆధారంగా 4-వారాల బీట్ ఇండెక్స్ ${pct}% (±${band}%). బ్రయర్ స్కోర్ ${brier} మరియు ధృవీకరించని పుకార్లు నిరోధించబడ్డాయి.`;
+  };
+
+  const inspectCitation = (passageId: string, headline: string) => {
+    setSelectedPassageId(passageId);
+    setSelectedClaimLabel(headline);
+    setGlassboxPulse(true);
+    if (typeof glassboxRef.current?.scrollIntoView === "function") {
+      glassboxRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    window.setTimeout(() => setGlassboxPulse(false), 1400);
+  };
 
   const toggleVoiceReadout = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -23,9 +61,18 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
       setSpeaking(false);
       return;
     }
-    const text = lang === "ta" ? data.verdict.summary_ta : data.verdict.summary_en;
+    const text = getLocalizedSummary(lang);
+    const meta = LANG_OPTIONS.find((l) => l.code === lang) || LANG_OPTIONS[0];
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "ta" ? "ta-IN" : "en-IN";
+    utter.lang = meta.bcp47;
+    const voices = window.speechSynthesis.getVoices();
+    const prefix = meta.bcp47.split("-")[0].toLowerCase();
+    const exactVoice =
+      voices.find((v) => v.lang.toLowerCase() === meta.bcp47.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+    if (exactVoice) {
+      utter.voice = exactVoice;
+    }
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
@@ -44,7 +91,6 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
     data.passages.find((p) => p.passage_id === selectedPassageId) || data.passages[0];
 
   // Calculate SVG arc for semicircular gauge (Beat Index)
-  const pct = Math.max(0, Math.min(100, data.verdict.beat_probability));
   const angleRad = Math.PI * (1 - pct / 100);
   const endX = 70 + 56 * Math.cos(angleRad);
   const endY = 72 - 56 * Math.sin(angleRad);
@@ -52,6 +98,10 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex items-center justify-between bg-[#FFFFFF] border border-[#1C1917] px-4 py-2 font-mono text-[11px] text-ink-muted">
+        <span>3-AGENT ADVERSARIAL COURTROOM · CLICK ANY [CITATION] PILL TO INSPECT PROOF IN GLASSBOX BELOW ↓</span>
+        <span className="font-bold text-[#115E59] hidden sm:inline">{data.company_name}</span>
+      </div>
       {/* 3-COLUMN COURTROOM */}
       <main className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* BULL AGENT — Deep Peacock Teal (#115E59) */}
@@ -89,10 +139,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPassageId(claim.passage_id);
-                      setSelectedClaimLabel(claim.headline);
-                    }}
+                    onClick={() => inspectCitation(claim.passage_id, claim.headline)}
                     className="font-mono text-xs px-2 py-1 bg-[#115E59] text-white border border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 cursor-pointer"
                   >
                     [{claim.passage_id}]
@@ -145,10 +192,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPassageId(claim.passage_id);
-                      setSelectedClaimLabel(claim.headline);
-                    }}
+                    onClick={() => inspectCitation(claim.passage_id, claim.headline)}
                     className="font-mono text-xs px-2 py-1 bg-[#115E59] text-white border border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 cursor-pointer"
                   >
                     [{claim.passage_id}]
@@ -205,10 +249,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPassageId(claim.passage_id);
-                      setSelectedClaimLabel(claim.headline);
-                    }}
+                    onClick={() => inspectCitation(claim.passage_id, claim.headline)}
                     className="font-mono text-xs px-2 py-1 bg-[#115E59] text-white border border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 cursor-pointer"
                   >
                     [{claim.passage_id}]
@@ -271,28 +312,28 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 )}
               </button>
               <div
-                className="inline-flex border border-[#1C1917] bg-[#FAF6F0] p-0.5"
+                className="inline-flex flex-wrap border border-[#1C1917] bg-[#FAF6F0] p-0.5"
                 role="group"
                 aria-label="Plain-language toggle"
               >
-                <button
-                  type="button"
-                  onClick={() => setLang("en")}
-                  className={`px-2.5 py-0.5 font-mono text-xs font-semibold cursor-pointer ${
-                    lang === "en" ? "bg-[#115E59] text-white" : "text-[#1C1917] hover:text-[#115E59]"
-                  }`}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLang("ta")}
-                  className={`px-2.5 py-0.5 font-mono text-xs font-semibold cursor-pointer ${
-                    lang === "ta" ? "bg-[#115E59] text-white" : "text-[#1C1917] hover:text-[#115E59]"
-                  }`}
-                >
-                  தமிழ்
-                </button>
+                {LANG_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => {
+                      if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
+                        window.speechSynthesis.cancel();
+                        setSpeaking(false);
+                      }
+                      setLang(opt.code);
+                    }}
+                    className={`px-2 py-0.5 font-mono text-[11px] font-semibold cursor-pointer ${
+                      lang === opt.code ? "bg-[#115E59] text-white" : "text-[#1C1917] hover:text-[#115E59]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
           </header>
@@ -324,7 +365,7 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 BRIER: {data.verdict.brier_score.toFixed(3)} · {data.verdict.confidence_label}
               </span>
               <p className="text-xs text-[#1C1917] leading-relaxed mt-1">
-                {lang === "ta" ? data.verdict.summary_ta : data.verdict.summary_en}
+                {getLocalizedSummary(lang)}
               </p>
             </div>
           </div>
@@ -336,8 +377,13 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
 
         {/* CITATION GLASSBOX */}
         <section
+          ref={glassboxRef}
           aria-labelledby="glassbox-heading"
-          className="lg:col-span-7 bg-[#FFFFFF] border-2 border-[#1C1917] p-5 flex flex-col justify-between gap-3"
+          className={`lg:col-span-7 bg-[#FFFFFF] border-2 p-5 flex flex-col justify-between gap-3 transition-all ${
+            glassboxPulse
+              ? "border-[#115E59] ring-4 ring-[#115E59]/25 shadow-[4px_4px_0px_#115E59]"
+              : "border-[#1C1917]"
+          }`}
         >
           <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1C1917] pb-3">
             <div className="flex items-center gap-3">
@@ -348,7 +394,9 @@ export const CrimeBoardTab: React.FC<Props> = ({ data }) => {
                 [{activePassage?.passage_id}]
               </span>
             </div>
-            <span className="font-mono text-xs text-[#1C1917] font-semibold">{activePassage?.source_type}</span>
+            <span className="font-mono text-xs text-[#1C1917] font-semibold">
+              {activePassage?.source_type ? activePassage.source_type.split("·")[0].trim() : ""}
+            </span>
           </header>
 
           <div className="flex items-center gap-2 font-mono text-[11px] text-[#1C1917] bg-[#FAF6F0] border border-[#1C1917] px-3 py-1.5">

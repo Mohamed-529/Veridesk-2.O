@@ -1,48 +1,65 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { fetchResearch, submitMarketShock } from "./api";
+import { CrimeBoardTab } from "./components/CrimeBoardTab";
+import { ForecastLabTab } from "./components/ForecastLabTab";
 import { FolioTabId, LandingHome } from "./components/LandingHome";
 import { ResearchDeskSkeleton } from "./components/ResearchDeskSkeleton";
+import { RiskLabTab } from "./components/RiskLabTab";
+import { ShockAuditTab } from "./components/ShockAuditTab";
 import { ResearchResponse, ShockResult } from "./types";
 
-const CrimeBoardTab = lazy(() =>
-  import("./components/CrimeBoardTab").then((m) => ({ default: m.CrimeBoardTab }))
-);
-const RiskLabTab = lazy(() =>
-  import("./components/RiskLabTab").then((m) => ({ default: m.RiskLabTab }))
-);
-const ShockAuditTab = lazy(() =>
-  import("./components/ShockAuditTab").then((m) => ({ default: m.ShockAuditTab }))
-);
-const ForecastLabTab = lazy(() =>
-  import("./components/ForecastLabTab").then((m) => ({ default: m.ForecastLabTab }))
-);
-
 type TabId = "crime-board" | "risk-lab" | "shock-audit" | "forecast-lab";
+
+const CACHE_PREFIX = "veridesk_cache_v1_";
 
 export default function App() {
   const [showCover, setShowCover] = useState<boolean>(true);
   const [companyId, setCompanyId] = useState<string>("A17");
-  const [entityDraft, setEntityDraft] = useState<string>("A17");
+  const [entityDraft, setEntityDraft] = useState<string>("");
   const [activeTab, setActiveTab] = useState<TabId>("crime-board");
   const [data, setData] = useState<ResearchResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [topShockInput, setTopShockInput] = useState<string>(
-    "RBI +50bps surprise hike + unverified CRE default rumour"
-  );
   const [lastShock, setLastShock] = useState<ShockResult | null>(null);
   const [isSubmittingShock, setIsSubmittingShock] = useState<boolean>(false);
 
+  // Pre-warm Render backend on initial LandingHome mount
+  useEffect(() => {
+    fetch("/api/health").catch(() => {});
+  }, []);
+
   const loadCompany = async (cid: string) => {
-    setLoading(true);
     setError(null);
+    let hasCached = false;
+    try {
+      const cached = sessionStorage.getItem(`${CACHE_PREFIX}${cid}`);
+      if (cached) {
+        setData(JSON.parse(cached) as ResearchResponse);
+        setLoading(false);
+        hasCached = true;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    if (!hasCached) {
+      setLoading(true);
+    }
+
     try {
       const res = await fetchResearch(cid);
       setData(res);
       setLastShock(null);
+      try {
+        sessionStorage.setItem(`${CACHE_PREFIX}${cid}`, JSON.stringify(res));
+      } catch {
+        // ignore storage quota errors
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load VeriDesk research");
+      if (!hasCached) {
+        setError(err instanceof Error ? err.message : "Failed to load VeriDesk research");
+      }
     } finally {
       setLoading(false);
     }
@@ -119,8 +136,13 @@ export default function App() {
       </a>
       {/* 1. TOP COMMAND BAR */}
       <header className="bg-[#FFFFFF] border-2 border-[#1C1917] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4 shrink-0">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setShowCover(true)}
+            aria-label="Go to Home Page"
+            className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-85 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#115E59]"
+          >
             <img
               src="/images/veridesk-owl.jpg"
               alt="VeriDesk AI Logo"
@@ -134,7 +156,7 @@ export default function App() {
                 Evidence Before Conviction
               </span>
             </div>
-          </div>
+          </button>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -151,7 +173,7 @@ export default function App() {
               id="entity-input"
               list="entity-suggestions"
               aria-label="Company Selector"
-              placeholder="Any company or ticker..."
+              placeholder="Type organization..."
               value={entityDraft}
               onChange={(e) => {
                 const val = e.target.value;
@@ -160,7 +182,7 @@ export default function App() {
                   setCompanyId(val);
                 }
               }}
-              className="w-40 bg-[#FFFFFF] border-0 py-1.5 px-0 font-mono text-xs font-bold text-[#1C1917] focus:outline-none focus:ring-0"
+              className="w-48 bg-[#FFFFFF] border-0 py-1.5 px-0 font-mono text-xs font-bold text-[#1C1917] focus:outline-none focus:ring-0"
             />
             <datalist id="entity-suggestions">
               <option value="A17">Company A17 (Offline)</option>
@@ -181,35 +203,6 @@ export default function App() {
             </button>
           </form>
         </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleShockSubmit(topShockInput);
-          }}
-          className="flex-1 min-w-[380px] flex items-center gap-2.5"
-        >
-          <label
-            htmlFor="shock-input"
-            className="font-mono text-xs uppercase tracking-wider text-[#1C1917] font-semibold shrink-0"
-          >
-            Live Market Shock Simulator
-          </label>
-          <input
-            id="shock-input"
-            type="text"
-            value={topShockInput}
-            onChange={(e) => setTopShockInput(e.target.value)}
-            className="flex-1 min-w-[120px] bg-[#FFFFFF] border-2 border-[#1C1917] px-3 py-1.5 font-mono text-xs text-[#1C1917] focus:outline-none focus:border-[#115E59] focus-visible:ring-2 focus-visible:ring-[#115E59]"
-          />
-          <button
-            type="submit"
-            disabled={isSubmittingShock}
-            className="px-4 py-1.5 bg-[#115E59] text-white font-sans font-semibold text-xs uppercase tracking-wider border-2 border-[#1C1917] hover:bg-[#0F4C48] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
-          >
-            {isSubmittingShock ? "Running..." : "Inject & Re-run"}
-          </button>
-        </form>
 
         <div className="px-3 py-1.5 border-2 border-[#1C1917] bg-[#FAF6F0] shrink-0 inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-[#115E59]" aria-hidden="true" />
@@ -251,11 +244,11 @@ export default function App() {
         <button
           type="button"
           onClick={() => setShowCover(true)}
-          aria-label="Back to Editorial Cover"
+          aria-label="Back to Home Page"
           className="inline-flex items-center gap-1.5 px-3 py-2 border-2 border-[#1C1917] bg-[#FFFFFF] hover:bg-[#FAF6F0] font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Cover</span>
+          <span>Home</span>
         </button>
       </nav>
 
@@ -289,29 +282,27 @@ export default function App() {
             Error: {error}
           </div>
         ) : data ? (
-          <Suspense fallback={<ResearchDeskSkeleton />}>
-            <div
-              key={activeTab}
-              id={`panel-${activeTab}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${activeTab}`}
-              className="animate-panel"
-            >
-              {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
-              {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
-              {activeTab === "shock-audit" && (
-                <ShockAuditTab
-                  companyId={companyId}
-                  baselineProb={data.verdict.beat_probability}
-                  passages={data.passages}
-                  lastShock={lastShock}
-                  onExecuteShock={handleShockSubmit}
-                  isSubmitting={isSubmittingShock}
-                />
-              )}
-              {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
-            </div>
-          </Suspense>
+          <div
+            key={activeTab}
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            className="animate-panel"
+          >
+            {activeTab === "crime-board" && <CrimeBoardTab data={data} />}
+            {activeTab === "risk-lab" && <RiskLabTab portfolio={data.portfolio} />}
+            {activeTab === "shock-audit" && (
+              <ShockAuditTab
+                companyId={companyId}
+                baselineProb={data.verdict.beat_probability}
+                passages={data.passages}
+                lastShock={lastShock}
+                onExecuteShock={handleShockSubmit}
+                isSubmitting={isSubmittingShock}
+              />
+            )}
+            {activeTab === "forecast-lab" && <ForecastLabTab forecast={data.forecast} />}
+          </div>
         ) : null}
       </div>
     </div>
