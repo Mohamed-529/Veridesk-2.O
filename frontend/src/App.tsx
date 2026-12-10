@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { fetchResearch, submitMarketShock } from "./api";
 import { FolioTabId, LandingHome } from "./components/LandingHome";
 import { ResearchResponse, ShockResult } from "./types";
@@ -141,9 +141,9 @@ export default function App() {
                 setCompanyId(entityDraft.trim());
               }
             }}
-            className="border-2 border-[#1C1917] bg-[#FFFFFF] px-2.5 py-1 flex items-center gap-1.5 focus-within:border-[#115E59]"
+            className="border-2 border-[#1C1917] bg-[#FFFFFF] pl-2.5 flex items-stretch gap-1.5 focus-within:border-[#115E59]"
           >
-            <label htmlFor="entity-input" className="font-mono text-[11px] uppercase text-ink-muted shrink-0">
+            <label htmlFor="entity-input" className="font-mono text-[11px] uppercase text-ink-muted shrink-0 self-center">
               Entity:
             </label>
             <input
@@ -159,7 +159,7 @@ export default function App() {
                   setCompanyId(val);
                 }
               }}
-              className="w-40 bg-[#FFFFFF] border-0 p-0 font-mono text-xs font-bold text-[#1C1917] focus:outline-none focus:ring-0"
+              className="w-40 bg-[#FFFFFF] border-0 py-1.5 px-0 font-mono text-xs font-bold text-[#1C1917] focus:outline-none focus:ring-0"
             />
             <datalist id="entity-suggestions">
               <option value="A17">Company A17 (Offline)</option>
@@ -173,9 +173,10 @@ export default function App() {
             </datalist>
             <button
               type="submit"
-              className="px-2 py-0.5 bg-[#115E59] hover:bg-[#0F4C48] text-white font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0"
+              aria-label="Search Entity"
+              className="px-2.5 bg-[#115E59] hover:bg-[#0F4C48] text-white border-l-2 border-[#1C1917] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
             >
-              Go
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
         </div>
